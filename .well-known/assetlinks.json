@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.spendwise_dusky_seven.twa",
+        "sha256_cert_fingerprints": ["F8:81:94:20:5D:E3:F7:B5:ED:D7:8C:C7:F7:01:52:FE:0F:FE:F1:75:27:9E:A8:3D:7E:9A:3F:9F:20:FA:B5:E8"]
+      }
+    }]
