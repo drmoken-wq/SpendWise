@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpendWise | Complete Financial Hub & Transactions Log</title>
+  <meta name="theme-color" content="#030712">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SpendWise">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='50%25' stop-color='%239333ea'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='46' height='46' x='1' y='1' rx='14' fill='url(%23g)' stroke='rgba(255,255,255,0.45)' stroke-width='2'/%3E%3Crect width='38' height='38' x='5' y='5' rx='10' fill='rgba(15,23,42,0.35)'/%3E%3Cpath fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' d='M15 18h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2V16a2 2 0 0 1 2-2h16'/%3E%3Ccircle cx='30' cy='24' r='1.5' fill='white'/%3E%3C/svg%3E">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #030712; overflow-x: hidden; }
+    .font-mono-amount { font-family: 'JetBrains Mono', monospace; }
+    .ambient-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(circle at 50% 0%, #0f172a 0%, #030712 100%); }
+    .orb { position: absolute; border-radius: 50%; filter: blur(95px); opacity: 0.42; animation: floatOrb 22s infinite alternate ease-in-out; }
+    .orb-1 { width: 480px; height: 480px; background: radial-gradient(circle, #6366f1, #4f46e5); top: -120px; left: -100px; }
+    .orb-2 { width: 420px; height: 420px; background: radial-gradient(circle, #a855f7, #ec4899); top: 30%; right: -120px; animation-delay: -7s; }
+    .orb-3 { width: 500px; height: 500px; background: radial-gradient(circle, #06b6d4, #3b82f6); bottom: -150px; left: 20%; opacity: 0.28; animation-delay: -14s; }
+    @keyframes floatOrb { 0% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.08); } 100% { transform: translate(-30px,40px) scale(0.95); } }
+    .glass-card { background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.025) 100%); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,0.12); border-top: 1px solid rgba(255,255,255,0.24); border-left: 1px solid rgba(255,255,255,0.18); box-shadow: 0 12px 32px -4px rgba(0,0,0,0.45), inset 0 1px 0 0 rgba(255,255,255,0.12); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s ease, box-shadow 0.25s ease; }
+    .glass-card-interactive:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.28); box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6), 0 0 25px -5px rgba(99,102,241,0.25), inset 0 1px 0 0 rgba(255,255,255,0.22); }
+    @media (max-width: 768px) {
+      .ambient-bg { background: radial-gradient(circle at 50% 0%, #090d16 0%, #030712 85%); }
+      .orb-1 { width: 240px; height: 240px; top: -60px; left: -90px; opacity: 0.20; filter: blur(80px); }
+      .orb-2 { width: 220px; height: 220px; top: 38%; right: -100px; opacity: 0.17; filter: blur(80px); }
+      .orb-3 { width: 240px; height: 240px; bottom: -80px; left: -50px; opacity: 0.15; filter: blur(80px); }
+      .glass-card { background: linear-gradient(135deg, rgba(15,23,42,0.72) 0%, rgba(9,13,24,0.84) 100%); border: 1px solid rgba(255,255,255,0.09); border-top: 1px solid rgba(255,255,255,0.18); border-left: 1px solid rgba(255,255,255,0.14); box-shadow: 0 10px 28px -6px rgba(0,0,0,0.65), inset 0 1px 0 0 rgba(255,255,255,0.08); }
+      .kpi-glow { opacity: 0.4 !important; }
+    }
+    .glass-modal { background: linear-gradient(135deg, rgba(30,41,59,0.55) 0%, rgba(15,23,42,0.40) 100%); backdrop-filter: blur(32px) saturate(200%); -webkit-backdrop-filter: blur(32px) saturate(200%); border: 1px solid rgba(255,255,255,0.18); border-top: 1px solid rgba(255,255,255,0.35); border-left: 1px solid rgba(255,255,255,0.25); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.65), 0 0 40px -10px rgba(99,102,241,0.3), inset 0 1px 1px 0 rgba(255,255,255,0.25); }
+    .glass-header { background: rgba(10,15,29,0.65); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border-bottom: 1px solid rgba(255,255,255,0.09); }
+    .glass-input { background: rgba(255,255,255,0.07); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.16); border-top: 1px solid rgba(255,255,255,0.24); color: #f8fafc; box-shadow: inset 0 2px 4px rgba(0,0,0,0.15); transition: all 0.2s ease; }
+    .glass-input:hover { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.25); }
+    .glass-input:focus { background: rgba(255,255,255,0.12); border-color: rgba(129,140,248,0.75); box-shadow: 0 0 0 3px rgba(99,102,241,0.25), inset 0 1px 2px rgba(255,255,255,0.1); outline: none; }
+    .glass-input option { background-color: #0f172a; color: #f8fafc; }
+    .glass-pill { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); border-top: 1px solid rgba(255,255,255,0.22); color: #cbd5e1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transition: all 0.2s ease; }
+    .glass-pill:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.26); color: #ffffff; }
+    .glass-pill-active { background: linear-gradient(135deg, rgba(99,102,241,0.55), rgba(168,85,247,0.45)); border: 1px solid rgba(165,180,252,0.4); border-top: 1px solid rgba(255,255,255,0.45); color: #ffffff; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 4px 15px -2px rgba(99,102,241,0.35), inset 0 1px 0 rgba(255,255,255,0.3); }
+    .glass-btn-emerald { background: linear-gradient(135deg, rgba(16,185,129,0.28) 0%, rgba(20,184,166,0.14) 100%); backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%); border: 1px solid rgba(52,211,153,0.35); border-top: 1px solid rgba(167,243,208,0.55); border-left: 1px solid rgba(110,231,183,0.4); color: #ecfdf5; box-shadow: 0 8px 20px -4px rgba(16,185,129,0.28), inset 0 1px 0 0 rgba(255,255,255,0.3); transition: all 0.25s cubic-bezier(0.16,1,0.3,1); }
+    .glass-btn-emerald:hover { background: linear-gradient(135deg, rgba(16,185,129,0.42) 0%, rgba(20,184,166,0.25) 100%); border-color: rgba(110,231,183,0.65); color: #ffffff; transform: translateY(-1px); box-shadow: 0 12px 25px -4px rgba(16,185,129,0.4), 0 0 15px -2px rgba(52,211,153,0.3), inset 0 1px 0 0 rgba(255,255,255,0.45); }
+    .glass-btn-emerald:active { transform: translateY(0); }
+    .glass-logo-badge { background: linear-gradient(135deg, rgba(79,70,229,0.45) 0%, rgba(147,51,234,0.4) 50%, rgba(236,72,153,0.4) 100%); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.28); border-top: 1px solid rgba(255,255,255,0.5); box-shadow: 0 8px 20px -4px rgba(147,51,234,0.45), inset 0 1px 0 0 rgba(255,255,255,0.35); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.28); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); cursor: pointer; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+  <div class="ambient-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+  <!-- Biometric App Lock Overlay (UI-only screen lock, not server authentication) -->
+  <div id="biometricLockScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-2xl hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-xs p-7 rounded-3xl space-y-6 text-center">
+      <div class="absolute -top-14 -left-14 w-36 h-36 bg-indigo-500/30 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-14 -right-14 w-36 h-36 bg-emerald-500/25 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 flex flex-col items-center space-y-3">
+        <div class="w-16 h-16 rounded-3xl glass-logo-badge flex items-center justify-center shadow-xl">
+          <i data-lucide="fingerprint" class="w-8 h-8 text-white"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white tracking-tight">SpendWise Locked</h3>
+          <p class="text-[11px] text-slate-300/80 mt-1">Verify your biometric identity to open</p>
+        </div>
+      </div>
+      <div class="relative z-10 space-y-2.5">
+        <button onclick="authenticateBiometric()" class="w-full py-3 px-4 rounded-2xl text-xs font-semibold glass-btn-emerald flex items-center justify-center gap-2">
+          <i data-lucide="scan-face" class="w-4 h-4 text-emerald-300"></i>
+          <span>Unlock with Biometrics</span>
+        </button>
+        <p id="bioLockStatusMsg" class="text-[11px] text-rose-300 font-medium hidden"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full glass-logo-badge flex items-center justify-center flex-shrink-0">
+          <i data-lucide="wallet" class="w-4 h-4 sm:w-5 sm:h-5 text-white drop-shadow"></i>
+        </div>
+        <div class="min-w-0">
+          <span class="text-sm sm:text-base font-bold tracking-tight text-white flex items-center gap-2">
+            SpendWise
+            <span id="liveStatusBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-medium bg-indigo-400/15 text-indigo-200 border border-indigo-400/30 backdrop-blur-md">Syncing...</span>
+          </span>
+          <p class="hidden sm:block text-[11px] text-slate-300/70 font-normal truncate">Aesthetic Glass Financial Hub</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+        <button onclick="openHealthModal()" id="healthHeaderBtn" title="Data Health & Sync Queue" class="hidden p-2 sm:p-2.5 text-amber-200 hover:text-white glass-pill rounded-full items-center justify-center relative">
+          <i data-lucide="shield-alert" class="w-4 h-4 text-amber-300"></i>
+          <span id="healthBadgeCount" class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <button onclick="togglePrivacyMode()" id="privacyToggleBtn" title="Toggle Privacy" class="p-2 sm:p-2.5 text-slate-200 hover:text-white glass-pill rounded-full flex items-center justify-center">
+          <i data-lucide="eye-off" id="privacyIcon" class="w-4 h-4"></i>
+        </button>
+        <button onclick="openSettingsModal()" title="Sync & Token Settings" class="p-2 sm:p-2.5 text-slate-200 hover:text-white glass-pill rounded-full flex items-center justify-center relative">
+          <i data-lucide="settings" class="w-4 h-4"></i>
+          <span id="tokenMissingDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 border-2 border-slate-950"></span>
+        </button>
+        <button onclick="handleBiometricButton()" id="biometricSetupBtn" title="Biometric App Lock" class="p-2 sm:p-2.5 text-slate-200 hover:text-white glass-pill rounded-full flex items-center justify-center relative">
+          <i data-lucide="fingerprint" id="biometricBtnIcon" class="w-4 h-4"></i>
+          <span id="biometricActiveDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
+        </button>
+        <button onclick="openAddModal()" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-full glass-btn-emerald flex items-center space-x-1 sm:space-x-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5 text-emerald-300"></i>
+          <span>Add</span>
+        </button>
+        <button id="fullscreenBtn" onclick="toggleFullScreen()" title="Toggle Fullscreen" class="p-2.5 text-slate-200 hover:text-white glass-pill rounded-full hidden md:flex items-center justify-center">
+          <i data-lucide="maximize-2" id="fullscreenIcon" class="w-4 h-4"></i>
+        </button>
+        <div class="flex items-center sm:space-x-2 p-0.5 sm:pl-1 sm:pr-3 sm:py-1 rounded-full glass-pill select-none">
+          <div class="relative w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0">
+            <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 border border-white/25 shadow-inner">
+              <img src="avatar.jpg" onerror="this.onerror=null; this.src=DEFAULT_TOBI_AVATAR;" alt="Kenawy" class="w-full h-full object-cover">
+            </div>
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-950 rounded-full"></span>
+          </div>
+          <span class="hidden sm:inline text-sm font-medium text-white tracking-wide">𝓚𝓮𝓷𝓪𝔀𝔂</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 space-y-4">
+    <!-- Skipped Rows Banner (B5) -->
+    <div id="skippedRowsBanner" class="hidden glass-card p-3 rounded-2xl border-amber-400/35 bg-amber-500/10 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-amber-200 min-w-0">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-300 flex-shrink-0"></i>
+        <span id="skippedRowsText" class="truncate">Some rows were skipped during sync.</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <button onclick="openHealthModal()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-100 border border-amber-400/35 text-[11px] font-semibold">Inspect</button>
+        <button onclick="dismissSkippedBanner()" class="p-1 text-slate-300 hover:text-white"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>
+
+    <!-- Negative Wallet Alert Banner (E1) -->
+    <div id="negativeWalletBanner" class="hidden glass-card p-3 rounded-2xl border-rose-400/35 bg-rose-500/10 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-rose-200 min-w-0">
+        <i data-lucide="alert-octagon" class="w-4 h-4 text-rose-300 flex-shrink-0"></i>
+        <span id="negativeWalletText" class="truncate">Wallet balance is negative — an ATM withdrawal or transfer may be missing.</span>
+      </div>
+      <button onclick="openTransferQuick()" class="px-2.5 py-1 rounded-lg bg-rose-500/25 text-rose-100 border border-rose-400/40 text-[11px] font-semibold whitespace-nowrap">Add transfer</button>
+    </div>
+
+    <!-- Top Filter Bar + Quick Entry (E3) -->
+    <div class="glass-card p-3.5 sm:p-5 rounded-3xl space-y-3.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap text-xs text-slate-300/80">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-400"></i>
+            <span>Synced: <strong id="lastSyncTime" class="text-white font-semibold">--:--</strong></span>
+          </div>
+          <button onclick="openHealthModal()" id="queueStatusPill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/20 text-amber-200 border border-amber-400/35">
+            <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i>
+            <span id="queueStatusText">0 queued</span>
+          </button>
+          <button onclick="setQuickType('Pending')" id="pendingAlertBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-violet-500/20 text-violet-200 border border-violet-400/35 hover:bg-violet-500/30 transition">
+            <i data-lucide="clock" class="w-3 h-3 text-violet-300"></i>
+            <span>Pending: <strong id="pendingTotalAmount" class="font-mono-amount">0.00 EGP</strong></span>
+          </button>
+          <span id="trackingAdjChip" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-slate-700/60 text-slate-200 border border-white/15">
+            <i data-lucide="scale" class="w-3 h-3 text-amber-300"></i>
+            <span id="trackingAdjChipText">Tracking adjustments: 0.00 EGP</span>
+          </span>
+          <button onclick="filterByDelivery()" id="deliveryTotalChip" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-orange-500/15 text-orange-200 border border-orange-400/30 hover:bg-orange-500/25 transition" title="Click to filter Delivery expenses">
+            <i data-lucide="bike" class="w-3 h-3 text-orange-300"></i>
+            <span>Delivery: <strong id="deliveryTotalAmount" class="font-mono-amount">0.00 EGP</strong></span>
+          </button>
+        </div>
+
+        <button id="mobileFilterToggleBtn" onclick="toggleMobileFilters()" class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium glass-pill">
+          <i data-lucide="sliders-horizontal" class="w-3 h-3 text-indigo-300"></i>
+          <span id="mobileFilterToggleText">Filters</span>
+          <span id="activeFilterCountBadge" class="hidden px-1.5 py-0.2 rounded-full text-[9px] bg-indigo-500 text-white font-semibold">1</span>
+          <i data-lucide="chevron-down" id="mobileFilterChevron" class="w-3 h-3 text-slate-300 transition-transform duration-200"></i>
+        </button>
+      </div>
+
+      <!-- Quick Entry Bar + Top 8 Frequent Presets (E3) -->
+      <div class="space-y-2">
+        <form onsubmit="handleQuickEntrySubmit(event)" class="flex items-center gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-300 absolute left-3 top-2.5"></i>
+            <input type="text" id="quickEntryInput" placeholder='Quick add: "coffee 45", "baraka 300+30 cash", "+500 freelance"' class="w-full glass-input rounded-xl pl-8 pr-3 py-2 text-xs placeholder-slate-400">
+          </div>
+          <button type="submit" class="px-3.5 py-2 rounded-xl text-xs font-semibold glass-btn-emerald whitespace-nowrap">Quick Add</button>
+        </form>
+        <div id="frequentPresetsRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-0.5">
+        <button onclick="setQuickDate('today')" class="date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill whitespace-nowrap" id="btnToday">Today</button>
+        <button onclick="setQuickDate('yesterday')" class="date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill whitespace-nowrap" id="btnYesterday">Yesterday</button>
+        <button onclick="setQuickDate('last_7_days')" class="date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill whitespace-nowrap" id="btn7Days">7 Days</button>
+        <button onclick="setQuickDate('this_month')" class="date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill-active font-medium whitespace-nowrap" id="btnMonth">This Month</button>
+        <button onclick="setQuickDate('all')" class="date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill whitespace-nowrap" id="btnAll">All Time</button>
+      </div>
+
+      <div id="advancedFiltersPanel" class="hidden md:grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-3.5 border-t border-white/10">
+        <div class="space-y-1">
+          <label class="text-[10px] uppercase font-semibold text-slate-300/70 tracking-wider">From Date</label>
+          <input type="date" id="dateFrom" onchange="onCustomDateChange()" class="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs">
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] uppercase font-semibold text-slate-300/70 tracking-wider">To Date</label>
+          <input type="date" id="dateTo" onchange="onCustomDateChange()" class="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs">
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] uppercase font-semibold text-slate-300/70 tracking-wider">Table Type Filter</label>
+          <select id="typeFilter" onchange="syncTypePills(); applyFilters();" class="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs">
+            <option value="all" selected>All Types</option>
+            <option value="Income">Income</option>
+            <option value="Expense">Expense</option>
+            <option value="Savings">Savings</option>
+            <option value="Pending">Pending (Receivable)</option>
+            <option value="Transfer">Transfers</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] uppercase font-semibold text-slate-300/70 tracking-wider">Category</label>
+          <select id="categoryFilter" onchange="applyFilters()" class="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-[10px] uppercase font-semibold text-slate-300/70 tracking-wider">Method</label>
+          <select id="paymentFilter" onchange="applyFilters()" class="w-full glass-input rounded-xl px-2.5 py-1.5 text-xs">
+            <option value="all">All Methods</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <div class="glass-card glass-card-interactive p-4 sm:p-5 rounded-3xl relative overflow-hidden flex flex-col justify-between">
+        <div class="kpi-glow absolute -right-6 -top-6 w-20 h-20 bg-indigo-500/20 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200/90">Total Balance</span>
+            <button onclick="openReconcileModal()" class="relative text-[9px] font-medium px-1.5 py-0.5 rounded-md bg-amber-400/15 text-amber-200 border border-amber-400/30 hover:bg-amber-400/25 transition flex items-center gap-1">
+              <i data-lucide="scale" class="w-2.5 h-2.5"></i>
+              <span>Reconcile</span>
+              <span id="reconcileDueDot" class="hidden absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-400 border border-slate-950" title="Weekly reconcile reminder"></span>
+            </button>
+          </div>
+          <div id="kpiNetBalance" class="text-xl font-bold font-mono-amount text-white mt-1.5">****** EGP</div>
+          <p id="kpiBalanceAsOfLabel" class="text-[9px] text-slate-300/70 mt-0.5">Balance as of today</p>
+        </div>
+        <div class="mt-2 pt-2 border-t border-white/10 space-y-1 text-[10px]">
+          <div class="flex items-center justify-between">
+            <span class="text-indigo-200/80 flex items-center gap-1"><i data-lucide="landmark" class="w-3 h-3 text-indigo-300"></i> Bank:</span>
+            <span id="kpiBankBalance" class="font-mono-amount font-semibold text-indigo-200">****** EGP</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-cyan-200/80 flex items-center gap-1"><i data-lucide="smartphone" class="w-3 h-3 text-cyan-300"></i> E-Wallet:</span>
+            <span id="kpiWalletBalance" class="font-mono-amount font-semibold text-cyan-300">****** EGP</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-emerald-200/80 flex items-center gap-1"><i data-lucide="banknote" class="w-3 h-3 text-emerald-300"></i> Cash:</span>
+            <span id="kpiCashBalance" class="font-mono-amount font-semibold text-emerald-300">****** EGP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card glass-card-interactive p-4 sm:p-5 rounded-3xl relative overflow-hidden flex flex-col justify-between">
+        <div class="kpi-glow absolute -right-6 -top-6 w-20 h-20 bg-emerald-500/15 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300/80">Total Income</span>
+          <div id="kpiIncome" class="text-xl font-bold font-mono-amount text-emerald-300 mt-2">****** EGP</div>
+        </div>
+        <p id="kpiIncomeCount" class="text-[10px] text-slate-300/60 mt-3 truncate">0 entries</p>
+      </div>
+
+      <div class="glass-card glass-card-interactive p-4 sm:p-5 rounded-3xl relative overflow-hidden flex flex-col justify-between">
+        <div class="kpi-glow absolute -right-6 -top-6 w-20 h-20 bg-rose-500/15 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300/80">Total Expenses</span>
+          <div id="kpiTotalExpenses" class="text-xl font-bold font-mono-amount text-rose-300 mt-2">****** EGP</div>
+        </div>
+        <p id="kpiExpenseCount" class="text-[10px] text-slate-300/60 mt-3 truncate">0 entries</p>
+      </div>
+
+      <div class="glass-card glass-card-interactive p-4 sm:p-5 rounded-3xl relative overflow-hidden flex flex-col justify-between">
+        <div class="kpi-glow absolute -right-6 -top-6 w-20 h-20 bg-cyan-500/15 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300/80">Total Savings</span>
+          <div id="kpiSavings" class="text-xl font-bold font-mono-amount text-cyan-300 mt-2">****** EGP</div>
+        </div>
+        <p id="kpiSavingsMeta" class="text-[10px] text-slate-300/60 mt-3 truncate">0 entries</p>
+      </div>
+
+      <div class="glass-card glass-card-interactive p-4 sm:p-5 rounded-3xl sm:col-span-2 lg:col-span-1 relative overflow-hidden flex flex-col justify-between">
+        <div class="kpi-glow absolute -right-6 -top-6 w-20 h-20 bg-amber-500/15 rounded-full blur-xl pointer-events-none"></div>
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-300/80">Daily Avg Spend</span>
+          <div id="kpiDailyAvg" class="text-xl font-bold font-mono-amount text-amber-300 mt-2">****** EGP</div>
+        </div>
+        <p id="kpiActiveDays" class="text-[10px] text-slate-300/60 mt-3 truncate">Top: -</p>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 glass-card p-4 sm:p-5 rounded-3xl flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-white">Daily Cash Flow & Balance</h3>
+          <div class="flex gap-1 bg-black/25 p-1 rounded-xl border border-white/10 text-[10px]">
+            <button id="chartModeFlow" onclick="setTimelineMode('flow')" class="px-2.5 py-1 rounded-lg glass-pill-active font-medium">Flow</button>
+            <button id="chartModeBalance" onclick="setTimelineMode('balance')" class="px-2.5 py-1 rounded-lg text-slate-300 hover:text-white">Balance</button>
+          </div>
+        </div>
+        <div class="relative w-full h-[240px] sm:h-[280px]"><canvas id="timelineChart"></canvas></div>
+      </div>
+      <div class="glass-card p-4 sm:p-5 rounded-3xl flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs sm:text-sm font-semibold text-white">Payment Methods</h3>
+          <div class="flex gap-1 bg-black/25 p-1 rounded-xl border border-white/10 text-[10px]">
+            <button id="payModeExpense" onclick="setPaymentMode('Expense')" class="px-2 py-1 rounded-lg glass-pill-active font-medium">Expenses</button>
+            <button id="payModeIncome" onclick="setPaymentMode('Income')" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white">Income</button>
+            <button id="payModeSavings" onclick="setPaymentMode('Savings')" class="px-2 py-1 rounded-lg text-slate-300 hover:text-white">Savings</button>
+          </div>
+        </div>
+        <div class="relative w-full h-[180px] flex items-center justify-center"><canvas id="paymentMethodChart"></canvas></div>
+        <div id="paymentMethodLegend" class="mt-3 pt-2.5 border-t border-white/10 text-xs space-y-1.5 max-h-28 overflow-y-auto"></div>
+      </div>
+    </div>
+
+    <!-- Secondary Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="glass-card p-4 sm:p-5 rounded-3xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-white">Expenses by Category</h3>
+          <span id="expenseChartTotalBadge" class="text-xs font-mono-amount text-rose-300 font-medium">****** EGP</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div class="relative w-full h-[180px] flex items-center justify-center"><canvas id="expenseCategoryChart"></canvas></div>
+          <div id="expenseCategoryLegend" class="text-xs space-y-1.5 max-h-[180px] overflow-y-auto"></div>
+        </div>
+      </div>
+      <div class="glass-card p-4 sm:p-5 rounded-3xl">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-xs sm:text-sm font-semibold text-white">Income & Savings Breakdown</h3>
+          <span id="incomeChartTotalBadge" class="text-xs font-mono-amount text-emerald-300 font-medium">****** EGP</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <div class="relative w-full h-[180px] flex items-center justify-center"><canvas id="incomeCategoryChart"></canvas></div>
+          <div id="incomeCategoryLegend" class="text-xs space-y-1.5 max-h-[180px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions List -->
+    <div class="glass-card rounded-3xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xs sm:text-sm font-semibold text-white">Transactions Log</h3>
+          <p class="text-[10px] sm:text-xs text-slate-300/70" id="txCountBadge">Loading...</p>
+        </div>
+        <div class="flex items-center flex-wrap gap-2">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-300/70 absolute left-3 top-2.5"></i>
+            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Search transactions..." class="glass-input rounded-xl pl-8 pr-3 py-1.5 text-xs placeholder-slate-400 w-44 sm:w-52">
+          </div>
+          <button onclick="exportFilteredCSV()" title="Export Filtered CSV" class="px-2.5 py-1.5 rounded-xl text-xs font-medium glass-pill flex items-center gap-1">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-300"></i>
+            <span class="hidden sm:inline">CSV</span>
+          </button>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setQuickType('all')" id="pillAll" class="px-3 py-1.5 rounded-xl text-xs font-medium glass-pill-active whitespace-nowrap">All</button>
+            <button onclick="setQuickType('Income')" id="pillIncome" class="px-3 py-1.5 rounded-xl text-xs font-medium glass-pill whitespace-nowrap">Income</button>
+            <button onclick="setQuickType('Expense')" id="pillExpense" class="px-3 py-1.5 rounded-xl text-xs font-medium glass-pill whitespace-nowrap">Expenses</button>
+            <button onclick="setQuickType('Savings')" id="pillSavings" class="px-3 py-1.5 rounded-xl text-xs font-medium glass-pill whitespace-nowrap">Savings</button>
+            <button onclick="setQuickType('Pending')" id="pillPending" class="px-3 py-1.5 rounded-xl text-xs font-medium glass-pill whitespace-nowrap">Pending</button>
+            <button onclick="setQuickType('Transfer')" id="pillTransfer" class="px-3 py-1.5 rounded-xl text-xs font-medium glass-pill whitespace-nowrap">Transfers</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Skeleton (B4) -->
+      <div id="loadingSkeleton" class="p-6 space-y-3 animate-pulse">
+        <div class="h-10 bg-white/5 rounded-xl"></div>
+        <div class="h-10 bg-white/5 rounded-xl"></div>
+        <div class="h-10 bg-white/5 rounded-xl"></div>
+      </div>
+
+      <div class="hidden md:block overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="border-b border-white/10 bg-white/[0.03] text-slate-300 uppercase tracking-wider font-semibold">
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Day</th>
+              <th class="py-3 px-4">Type</th>
+              <th class="py-3 px-4">Category</th>
+              <th class="py-3 px-4">Description</th>
+              <th class="py-3 px-4">Method</th>
+              <th class="py-3 px-4 text-right">Amount</th>
+              <th class="py-3 px-4 text-right">Balance</th>
+              <th class="py-3 px-4 text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="transactionsDesktopBody" class="divide-y divide-white/[0.06]"></tbody>
+        </table>
+      </div>
+      <div id="transactionsMobileList" class="md:hidden p-3 space-y-2.5"></div>
+      <div id="emptyState" class="hidden p-10 text-center text-slate-300/70 text-xs">No transactions found.</div>
+    </div>
+  </main>
+
+  <!-- Toast with optional Undo (E6) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 flex items-center space-x-2.5 px-4 py-3 rounded-2xl glass-card text-xs text-white shadow-2xl transform translate-y-24 opacity-0 transition-all">
+    <i data-lucide="check-circle" id="toastIcon" class="w-4 h-4 text-emerald-300 flex-shrink-0"></i>
+    <span id="toastMsg">Success</span>
+    <button id="toastUndoBtn" onclick="triggerUndoDelete()" class="hidden ml-2 px-2.5 py-1 rounded-lg bg-indigo-500/35 hover:bg-indigo-500/50 text-indigo-100 border border-indigo-400/40 font-semibold">Undo</button>
+  </div>
+
+  <!-- Settings Modal (S3) -->
+  <div id="settingsModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/45 backdrop-blur-md hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-md p-6 rounded-3xl space-y-4">
+      <div class="relative z-10 flex items-center justify-between border-b border-white/15 pb-3.5">
+        <div class="flex items-center space-x-2.5 text-indigo-300">
+          <div class="w-8 h-8 rounded-xl bg-indigo-400/15 border border-indigo-400/30 flex items-center justify-center"><i data-lucide="settings" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">Sync & Security Settings</h3>
+            <p class="text-[10px] text-slate-300/80">Configure Apps Script URL & shared API Token</p>
+          </div>
+        </div>
+        <button onclick="closeSettingsModal()" class="p-1.5 text-slate-200 hover:text-white glass-pill rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handleSettingsSave(event)" class="relative z-10 space-y-3.5 text-xs">
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Google Apps Script Web App URL</label>
+          <input type="url" id="settingsSheetUrl" required class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount text-[11px]">
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">API Token (API_TOKEN)</label>
+          <input type="password" id="settingsApiToken" required placeholder="Paste your Script Property API_TOKEN..." class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount">
+          <p class="text-[10px] text-slate-400">Stored locally in your browser. Basic shared-secret protection (not full OAuth); Biometric lock is a UI-only lock.</p>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-white/15">
+          <button type="button" onclick="clearLocalCacheAndResync()" class="px-3 py-2 rounded-xl text-[11px] text-amber-200 glass-pill">Clear Cache</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-2xl font-medium glass-pill">Cancel</button>
+            <button type="submit" class="px-5 py-2 rounded-2xl font-semibold glass-btn-emerald">Save & Sync</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Health Modal (B5, B8, B11, S1, E5) -->
+  <div id="healthModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/45 backdrop-blur-md hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-lg p-6 rounded-3xl space-y-4">
+      <div class="relative z-10 flex items-center justify-between border-b border-white/15 pb-3.5">
+        <div class="flex items-center space-x-2.5 text-amber-300">
+          <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center"><i data-lucide="shield-alert" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">Data Health & Sync Queue</h3>
+            <p class="text-[10px] text-slate-300/80">Skipped rows, ambiguous transfers, unknown methods & failed writes</p>
+          </div>
+        </div>
+        <button onclick="closeHealthModal()" class="p-1.5 text-slate-200 hover:text-white glass-pill rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="healthModalBody" class="relative z-10 space-y-3 text-xs max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="relative z-10 flex items-center justify-end gap-2 pt-3 border-t border-white/15">
+        <button id="retryAllFailedBtn" onclick="retryAllFailedOps()" class="hidden px-4 py-2 rounded-2xl text-xs font-semibold glass-btn-emerald">Retry All Failed</button>
+        <button onclick="closeHealthModal()" class="px-4 py-2 rounded-2xl text-xs font-medium glass-pill">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reconcile Modal (B7, B10, E4) -->
+  <div id="reconcileModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/45 backdrop-blur-md hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-md p-6 rounded-3xl space-y-4">
+      <div class="relative z-10 flex items-center justify-between border-b border-white/15 pb-3.5">
+        <div class="flex items-center space-x-2.5 text-amber-300">
+          <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center"><i data-lucide="scale" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">Reconcile Real Balances</h3>
+            <p class="text-[10px] text-slate-300/80">Compares against cumulative balance as of today (<= today)</p>
+          </div>
+        </div>
+        <button onclick="closeReconcileModal()" class="p-1.5 text-slate-200 hover:text-white glass-pill rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handleReconcileSubmit(event)" class="relative z-10 space-y-3.5 text-xs">
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label class="font-semibold uppercase tracking-wider text-indigo-200">Actual Bank (Card + InstaPay)</label>
+            <span class="text-slate-400">App: <strong id="recAppBank" class="font-mono-amount text-slate-200">0.00</strong></span>
+          </div>
+          <input type="number" step="any" id="recActualBank" oninput="updateReconcilePreview()" required class="w-full glass-input rounded-2xl px-3.5 py-2 font-mono-amount font-semibold">
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label class="font-semibold uppercase tracking-wider text-cyan-200">Actual E-Wallet</label>
+            <span class="text-slate-400">App: <strong id="recAppWallet" class="font-mono-amount text-slate-200">0.00</strong></span>
+          </div>
+          <input type="number" step="any" id="recActualWallet" oninput="updateReconcilePreview()" required class="w-full glass-input rounded-2xl px-3.5 py-2 font-mono-amount font-semibold">
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px]">
+            <label class="font-semibold uppercase tracking-wider text-emerald-200">Actual Cash in Hand</label>
+            <span class="text-slate-400">App: <strong id="recAppCash" class="font-mono-amount text-slate-200">0.00</strong></span>
+          </div>
+          <input type="number" step="any" id="recActualCash" oninput="updateReconcilePreview()" required class="w-full glass-input rounded-2xl px-3.5 py-2 font-mono-amount font-semibold">
+        </div>
+        <div id="reconcilePreviewBox" class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-100 space-y-1">All balances match!</div>
+        <div id="reconcileHistoryBox" class="hidden p-2.5 rounded-2xl bg-white/[0.03] border border-white/10 text-[10px] space-y-1">
+          <div class="font-semibold text-slate-300 uppercase tracking-wider">Recent Tracking Adjustments</div>
+          <div id="reconcileHistoryList" class="space-y-1 max-h-24 overflow-y-auto"></div>
+        </div>
+        <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-white/15">
+          <button type="button" onclick="closeReconcileModal()" class="px-4 py-2.5 rounded-2xl font-medium glass-pill">Cancel</button>
+          <button type="submit" id="reconcileSubmitBtn" class="px-5 py-2.5 rounded-2xl font-semibold glass-btn-emerald">Apply Adjustments</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settle Pending Modal -->
+  <div id="settleModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/45 backdrop-blur-md hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-md p-6 rounded-3xl space-y-4">
+      <div class="relative z-10 flex items-center justify-between border-b border-white/15 pb-3.5">
+        <div class="flex items-center space-x-2.5 text-violet-300">
+          <div class="w-8 h-8 rounded-xl bg-violet-400/15 border border-violet-400/30 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">Settle Pending</h3>
+            <p id="settleSubtitle" class="text-[10px] text-slate-300/80">Lent: 0.00 EGP</p>
+          </div>
+        </div>
+        <button onclick="closeSettleModal()" class="p-1.5 text-slate-200 hover:text-white glass-pill rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handleSettleSubmit(event)" class="relative z-10 space-y-4 text-xs">
+        <input type="hidden" id="settleTxId" value="">
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Settle Date</label>
+            <input type="date" id="settleDate" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Returned Via</label>
+            <select id="settleMethod" onchange="updateSettlePreview()" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+              <option value="Cash">Cash</option>
+              <option value="InstaPay">InstaPay</option>
+              <option value="Bank Card">Bank Card</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Returned Amount (EGP)</label>
+          <input type="number" step="any" min="0.01" id="settleReturnedAmount" oninput="updateSettlePreview()" required class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount text-sm font-semibold">
+        </div>
+        <div id="settleShortfallBox" class="hidden space-y-1.5">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Remaining Shortfall Action</label>
+          <select id="settleShortfallMode" onchange="updateSettlePreview()" class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+            <option value="expense">Write off difference as Expense</option>
+            <option value="keep_pending">Keep difference as Pending</option>
+          </select>
+        </div>
+        <div id="settleSummaryBox" class="p-3 rounded-2xl bg-violet-500/15 border border-violet-400/30 text-[11px] text-violet-100"></div>
+        <div class="flex items-center justify-end space-x-2.5 pt-3 border-t border-white/15">
+          <button type="button" onclick="closeSettleModal()" class="px-4 py-2.5 rounded-2xl font-medium glass-pill">Cancel</button>
+          <button type="submit" id="settleSubmitBtn" class="px-5 py-2.5 rounded-2xl font-semibold glass-btn-emerald">Confirm Settlement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div id="addModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/35 backdrop-blur-sm hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-md p-6 rounded-3xl space-y-4">
+      <div class="relative z-10 flex items-center justify-between border-b border-white/15 pb-3.5">
+        <div class="flex items-center space-x-2.5 text-emerald-300" id="modalHeaderTitle">
+          <div class="w-8 h-8 rounded-xl bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+          <h3 class="text-sm sm:text-base font-bold text-white tracking-tight" id="modalTitleText">Add Transaction</h3>
+        </div>
+        <button onclick="closeAddModal()" class="p-1.5 text-slate-200 hover:text-white glass-pill rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="addTransactionForm" onsubmit="handleFormSubmit(event)" class="relative z-10 space-y-4 text-xs">
+        <input type="hidden" id="editIndex" value="-1">
+        <input type="hidden" id="editTxId" value="">
+        <input type="hidden" id="rowIndex" value="">
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Date</label>
+            <input type="date" id="txDate" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Type</label>
+            <select id="txType" onchange="updateCategoryOptions(); updateModalWalletPreview();" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+              <option value="Expense">Expense</option>
+              <option value="Income">Income</option>
+              <option value="Savings">Savings</option>
+              <option value="Pending">Pending (Receivable)</option>
+              <option value="ATM_Withdraw">ATM Withdrawal (Bank → Cash)</option>
+              <option value="ATM_Deposit">Cash Deposit (Cash → Bank)</option>
+              <option value="Bank_To_Wallet">Bank → E-Wallet</option>
+              <option value="Wallet_To_Bank">E-Wallet → Bank</option>
+              <option value="Wallet_To_Cash">Wallet Withdrawal (E-Wallet → Cash)</option>
+              <option value="Cash_To_Wallet">Wallet Deposit (Cash → E-Wallet)</option>
+              <option value="Settled_Edit" id="optSettledEdit" class="hidden">Settled (Pending Repayment)</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Amount (EGP)</label>
+            <input type="number" step="any" min="0.01" id="txAmount" oninput="updateModalWalletPreview()" required placeholder="0.00" class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount placeholder-slate-400">
+          </div>
+          <div id="txFeesWrapper" class="hidden space-y-1.5">
+            <label id="txFeesLabel" class="text-[11px] font-semibold uppercase tracking-wider text-rose-300">Delivery (EGP) → Delivery</label>
+            <input type="number" step="any" min="0" id="txFees" oninput="updateModalWalletPreview()" placeholder="0.00" class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount placeholder-slate-400 border-rose-400/30">
+          </div>
+          <div class="space-y-1.5" id="txCategoryWrapper">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Category</label>
+            <select id="txCategory" onchange="onTransferCategoryChange()" required class="w-full glass-input rounded-2xl px-3.5 py-2.5"></select>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Description</label>
+          <input type="text" id="txDescription" oninput="onDescriptionSuggestCategory()" required placeholder="Description..." class="w-full glass-input rounded-2xl px-3.5 py-2.5 placeholder-slate-400">
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Payment Method</label>
+            <span id="modalWalletAvail" class="text-[10px] font-mono-amount text-indigo-200/90">Avail: --</span>
+          </div>
+          <select id="txPayment" onchange="updateModalWalletPreview()" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+            <option value="Cash">Cash</option>
+            <option value="Bank Card">Bank Card</option>
+            <option value="InstaPay">InstaPay</option>
+            <option value="E-Wallet">E-Wallet</option>
+          </select>
+          <p id="modalOverdraftWarn" class="hidden text-[10px] text-amber-300 flex items-center gap-1 pt-0.5">
+            <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+            <span id="modalOverdraftText">Amount exceeds current wallet balance.</span>
+          </p>
+        </div>
+        <div id="transferHintBox" class="hidden p-2.5 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 text-[11px] text-indigo-200 flex items-center gap-2">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 text-indigo-300 flex-shrink-0"></i>
+          <span id="transferHintText">Moves money between wallets without changing Total Balance.</span>
+        </div>
+        <div class="flex items-center justify-end space-x-2.5 pt-3.5 border-t border-white/15">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2.5 rounded-2xl font-medium glass-pill">Cancel</button>
+          <button type="submit" id="submitBtn" class="px-5 py-2.5 rounded-2xl font-semibold glass-btn-emerald">Add to Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- Add Custom Quick Preset Modal -->
+  <div id="presetModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/45 backdrop-blur-md hidden">
+    <div class="glass-modal relative overflow-hidden w-full max-w-sm p-6 rounded-3xl space-y-4">
+      <div class="relative z-10 flex items-center justify-between border-b border-white/15 pb-3.5">
+        <div class="flex items-center space-x-2.5 text-amber-300">
+          <div class="w-8 h-8 rounded-xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center"><i data-lucide="zap" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white tracking-tight">New Quick Preset</h3>
+            <p class="text-[10px] text-slate-300/80">Save a custom 1-tap shortcut</p>
+          </div>
+        </div>
+        <button onclick="closePresetModal()" class="p-1.5 text-slate-200 hover:text-white glass-pill rounded-xl"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handlePresetSubmit(event)" class="relative z-10 space-y-3.5 text-xs">
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Label / Description</label>
+          <input type="text" id="presetLabel" required placeholder="e.g. Coffee, Uber, Baraka meal" class="w-full glass-input rounded-2xl px-3.5 py-2.5 placeholder-slate-400">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Amount (EGP)</label>
+            <input type="number" step="any" min="0.01" id="presetAmount" required placeholder="0.00" class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount placeholder-slate-400">
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Type</label>
+            <select id="presetType" onchange="updatePresetCategoryOptions()" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+              <option value="Expense">Expense</option>
+              <option value="Income">Income</option>
+              <option value="Savings">Savings</option>
+            </select>
+          </div>
+        </div>
+        <div id="presetDeliveryWrapper" class="space-y-1">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-orange-300">Delivery (EGP) — Optional</label>
+          <input type="number" step="any" min="0" id="presetDelivery" placeholder="0.00" class="w-full glass-input rounded-2xl px-3.5 py-2.5 font-mono-amount placeholder-slate-400 border-orange-400/30">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Category</label>
+            <select id="presetCategory" onchange="updatePresetDeliveryVisibility()" required class="w-full glass-input rounded-2xl px-3.5 py-2.5"></select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-200/90">Method</label>
+            <select id="presetMethod" required class="w-full glass-input rounded-2xl px-3.5 py-2.5">
+              <option value="Cash">Cash</option>
+              <option value="Bank Card">Bank Card</option>
+              <option value="InstaPay">InstaPay</option>
+              <option value="E-Wallet">E-Wallet</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center justify-end space-x-2 pt-3 border-t border-white/15">
+          <button type="button" onclick="closePresetModal()" class="px-4 py-2 rounded-2xl font-medium glass-pill">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-2xl font-semibold glass-btn-emerald">Save Preset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_LIVE_CSV_URL = "https://script.google.com/macros/s/AKfycbxXQmV2HwFhETJI6ZJ8VdhCLdLSFnOQxWeEenJ27cZf5yn_Ka1EKwThWgbjbAxfjsjQ/exec";
+    const LOCAL_STORAGE_KEY = 'spendwise_sheet_url';
+    const API_TOKEN_KEY = 'spendwise_api_token';
+    const BIO_CRED_ID_KEY = 'spendwise_webauthn_cred_id';
+    const CACHE_DATA_KEY = 'spendwise_cached_transactions_v2';
+    const CACHE_TIME_KEY = 'spendwise_cached_time_v2';
+    const WRITE_QUEUE_KEY = 'spendwise_write_queue_v1';
+    const LAST_METHOD_KEY = 'spendwise_last_payment_method';
+    const LAST_RECONCILE_KEY = 'spendwise_last_reconcile_ts';
+    const CUSTOM_PRESETS_KEY = 'spendwise_custom_presets_v1';
+
+    const DEFAULT_TOBI_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231e1b18'/%3E%3Ccircle cx='60' cy='60' r='55' fill='%2378350f' opacity='0.35'/%3E%3Cpath d='M25 120 C28 82 42 75 60 75 C78 75 92 82 95 120 Z' fill='%2318181b' stroke='%23dc2626' stroke-width='2'/%3E%3Cellipse cx='60' cy='50' rx='20' ry='25' fill='%23ea580c' stroke='%2318181b' stroke-width='2'/%3E%3Cpath d='M66 43 C72 43 75 49 71 55 C66 62 53 62 47 53 C41 43 50 30 63 30 C76 30 81 44 76 58' fill='none' stroke='%2318181b' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='66' cy='45' r='3.8' fill='%2309090b'/%3E%3C/svg%3E";
+
+    let serverTransactions = [];
+    let rawTransactions = [];
+    let filteredTransactions = [];
+    let skippedRowsReport = [];
+    let flaggedTransfersReport = [];
+    let unknownMethodsReport = [];
+    let skippedBannerDismissed = false;
+    let syncRequestCounter = 0;
+    let isFlushingQueue = false;
+    let isInitialLoadDone = false;
+
+    let timelineChartInstance = null;
+    let expenseCatChartInstance = null;
+    let incomeCatChartInstance = null;
+    let paymentChartInstance = null;
+    let activeQuickRange = 'this_month';
+    let timelineMode = 'flow';
+    let currentPaymentMode = 'Expense';
+    let mobileFiltersOpen = false;
+    let isPrivacyMode = true;
+    let toastTimer = null;
+    let pendingUndoSnapshot = null;
+
+    const SHEET_CATEGORIES = {
+      'Expense': ['Housing & Bills', 'Food & Dining', 'Delivery', 'Transportation', 'Healthcare & Medical', 'Shopping & Supplies', 'Entertainment', 'Education & Learning', 'Debt & Installments', 'Fees & Charges', 'Tracking Error', 'Other'],
+      'Income': ['Salary', 'Freelance', 'Investments & Profits', 'Bonuses', 'Tracking Error', 'Other'],
+      'Savings': ['Other', 'Housing & Bills', 'Food & Dining', 'Transportation', 'Investment'],
+      'Pending': ['Lent Money', 'Top-up / Recharge', 'Shared Bill', 'Other'],
+      'ATM_Withdraw': ['ATM Withdrawal'],
+      'ATM_Deposit': ['Cash Deposit'],
+      'Bank_To_Wallet': ['Wallet Top-up'],
+      'Wallet_To_Bank': ['Wallet to Bank'],
+      'Wallet_To_Cash': ['Wallet Withdrawal'],
+      'Cash_To_Wallet': ['Wallet Deposit'],
+      'Settled_Edit': ['Pending Settlement'],
+      'Transfer': ['ATM Withdrawal', 'Cash Deposit', 'Wallet Top-up', 'Wallet to Bank', 'Wallet Withdrawal', 'Wallet Deposit', 'Pending Settlement']
+    };
+
+    const TRANSFER_CATEGORY_MAP = {
+      'atm withdrawal': { kind: 'withdraw', from: 'bank', to: 'cash' },
+      'cash deposit': { kind: 'deposit', from: 'cash', to: 'bank' },
+      'wallet top-up': { kind: 'bank_to_wallet', from: 'bank', to: 'wallet' },
+      'wallet to bank': { kind: 'wallet_to_bank', from: 'wallet', to: 'bank' },
+      'wallet withdrawal': { kind: 'wallet_to_cash', from: 'wallet', to: 'cash' },
+      'wallet deposit': { kind: 'cash_to_wallet', from: 'cash', to: 'wallet' },
+      'pending settlement': { kind: 'settlement' }
+    };
+
+    const toCents = (val) => Math.round((Number(val) || 0) * 100);
+    const fromCents = (cents) => Number((cents / 100).toFixed(2));
+    const safeIcons = () => { try { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); } catch (e) {} };
+    const escapeHtml = (str) => String(str == null ? '' : str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const escapeAttr = (str) => escapeHtml(str).replace(/`/g, '&#96;');
+    const generateUUID = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'sw-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+
+    const formatRawCurrency = (val) => Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' EGP';
+    const formatCurrency = (val) => isPrivacyMode ? '****** EGP' : formatRawCurrency(val);
+    const formatAmount = (val, type) => {
+      if (isPrivacyMode) return '****** EGP';
+      if (type === 'Transfer') return '⇄ ' + formatRawCurrency(val);
+      if (type === 'Pending') return '⏳ -' + formatRawCurrency(val);
+      return (type === 'Income' ? '+' : '-') + formatRawCurrency(val);
+    };
+    const formatDateStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    function getCairoTodayStr() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+      } catch (e) { return formatDateStr(new Date()); }
+    }
+
+    function normalizeDateCairo(rawVal) {
+      if (rawVal == null) return null;
+      const s = String(rawVal).trim();
+      if (!s) return null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        const [y, m, d] = s.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        return (dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d) ? s : null;
+      }
+      if (/^\d{4}-\d{2}-\d{2}[T ]/.test(s)) {
+        const parsed = new Date(s);
+        if (isNaN(parsed.getTime())) return null;
+        try {
+          const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(parsed);
+          return `${parts.find(p => p.type === 'year').value}-${parts.find(p => p.type === 'month').value}-${parts.find(p => p.type === 'day').value}`;
+        } catch (e) { return null; }
+      }
+      return null;
+    }
+
+    const getDayName = (dateStr) => {
+      const d = new Date(dateStr + 'T00:00:00');
+      return isNaN(d.getTime()) ? '-' : d.toLocaleDateString('en-US', { weekday: 'long' });
+    };
+
+    function isKnownPaymentMethod(method) {
+      const m = String(method || '').trim().toLowerCase();
+      return ['cash', 'bank card', 'instapay', 'e-wallet'].includes(m);
+    }
+
+    function getWalletBucket(method) {
+      const m = String(method || '').toLowerCase();
+      if (m.includes('wallet')) return 'wallet';
+      if (m.includes('card') || m.includes('instapay') || m.includes('bank')) return 'bank';
+      return 'cash';
+    }
+
+    function getTransferDirection(tx) {
+      const catLow = String(tx.category || '').trim().toLowerCase();
+      const desc = String(tx.description || '').trim();
+      const settledMatch = desc.match(/^(?:Partial\s+)?Settled\s+\((from Cash|from Bank|from E-Wallet)\):/i);
+
+      if (catLow === 'pending settlement' || settledMatch) {
+        let fromBucket = 'bank';
+        if (settledMatch) {
+          const tag = settledMatch[1].toLowerCase();
+          if (tag === 'from cash') fromBucket = 'cash';
+          else if (tag === 'from e-wallet') fromBucket = 'wallet';
+          else fromBucket = 'bank';
+        }
+        return { kind: 'settlement', from: fromBucket, to: getWalletBucket(tx.paymentMethod), ambiguous: false };
+      }
+
+      if (TRANSFER_CATEGORY_MAP[catLow]) {
+        return { ...TRANSFER_CATEGORY_MAP[catLow], ambiguous: false };
+      }
+
+      const descLow = desc.toLowerCase();
+      if (descLow.includes('[e-wallet -> cash]')) return { kind: 'wallet_to_cash', from: 'wallet', to: 'cash', ambiguous: false };
+      if (descLow.includes('[cash -> e-wallet]')) return { kind: 'cash_to_wallet', from: 'cash', to: 'wallet', ambiguous: false };
+      if (descLow.includes('[e-wallet -> bank]')) return { kind: 'wallet_to_bank', from: 'wallet', to: 'bank', ambiguous: false };
+      if (descLow.includes('[bank -> e-wallet]')) return { kind: 'bank_to_wallet', from: 'bank', to: 'wallet', ambiguous: false };
+      if (descLow.includes('[cash -> bank]')) return { kind: 'deposit', from: 'cash', to: 'bank', ambiguous: false };
+      if (descLow.includes('[bank -> cash]')) return { kind: 'withdraw', from: 'bank', to: 'cash', ambiguous: false };
+
+      return { kind: 'withdraw', from: 'bank', to: 'cash', ambiguous: true };
+    }
+
+    /*
+     * Note: Historical balances between a Pending transaction's original lend date
+     * and its Settle date are approximate because settling updates the record date/type.
+     */
+    function calculateWallets(txList) {
+      const balancesCents = { bank: 0, wallet: 0, cash: 0 };
+      txList.forEach(tx => {
+        const amtCents = toCents(tx.amount);
+        if (tx.type === 'Transfer') {
+          const dir = getTransferDirection(tx);
+          if (dir.from !== dir.to) {
+            balancesCents[dir.from] -= amtCents;
+            balancesCents[dir.to] += amtCents;
+          }
+        } else if (tx.type === 'Income') {
+          balancesCents[getWalletBucket(tx.paymentMethod)] += amtCents;
+        } else if (tx.type === 'Expense' || tx.type === 'Savings' || tx.type === 'Pending') {
+          balancesCents[getWalletBucket(tx.paymentMethod)] -= amtCents;
+        }
+      });
+      return {
+        bank: fromCents(balancesCents.bank),
+        wallet: fromCents(balancesCents.wallet),
+        cash: fromCents(balancesCents.cash),
+        total: fromCents(balancesCents.bank + balancesCents.wallet + balancesCents.cash)
+      };
+    }
+
+    function recalculateRunningBalances(list) {
+      let runningCents = 0;
+      list.sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : (a.rowIndex || 0) - (b.rowIndex || 0));
+      list.forEach((item) => {
+        const amtCents = toCents(item.amount);
+        if (item.type === 'Income') runningCents += amtCents;
+        else if (item.type === 'Expense' || item.type === 'Savings' || item.type === 'Pending') runningCents -= amtCents;
+        item.cumulativeBalance = fromCents(runningCents);
+      });
+      return list;
+    }
+
+    function parseJSONTransactions(rows) {
+      const transactions = [];
+      const skipped = [];
+      if (!Array.isArray(rows)) return { transactions, skipped };
+
+      rows.forEach((row, idx) => {
+        const findVal = (terms) => {
+          const keys = Object.keys(row);
+          const k = keys.find(key => terms.some(t => key.toLowerCase().includes(t.toLowerCase())));
+          return k ? row[k] : null;
+        };
+        const rowIndexVal = findVal(['rowindex', 'row']);
+        const rNum = rowIndexVal ? parseInt(rowIndexVal, 10) : (idx + 2);
+        const idVal = row.id != null ? String(row.id).trim() : (findVal(['^id$']) || '');
+        const dateVal = findVal(['date', 'تاريخ', 'التاريخ', 'timestamp']);
+        const dayVal = findVal(['day', 'يوم']);
+        const typeVal = findVal(['type', 'نوع']);
+        const catVal = findVal(['category', 'فئة']);
+        const descVal = findVal(['desc', 'وصف']);
+        const payVal = findVal(['method', 'payment', 'طريقة']);
+        const amountVal = findVal(['amount', 'مبلغ']);
+
+        const normDate = normalizeDateCairo(dateVal);
+        if (!normDate) {
+          skipped.push({ rowIndex: rNum, reason: `Invalid or missing date ("${String(dateVal || '')}")` });
+          return;
+        }
+        const cleanAmt = parseFloat(String(amountVal == null ? '' : amountVal).replace(/[^0-9.-]+/g, ''));
+        if (isNaN(cleanAmt) || cleanAmt <= 0) {
+          skipped.push({ rowIndex: rNum, reason: `Invalid or non-positive amount ("${String(amountVal || '')}")` });
+          return;
+        }
+
+        let normType = String(typeVal || 'Expense').trim();
+        if (/income|دخل/i.test(normType)) normType = 'Income';
+        else if (/saving|ادخار/i.test(normType)) normType = 'Savings';
+        else if (/pending|معلق|سلفة|receivable/i.test(normType)) normType = 'Pending';
+        else if (/transfer|تحويل|سحب|إيداع|ايداع|atm|deposit|withdraw/i.test(normType)) normType = 'Transfer';
+        else normType = 'Expense';
+
+        transactions.push({
+          id: idVal || `legacy-row-${rNum}`,
+          rowIndex: rNum,
+          date: normDate,
+          day: String(dayVal || '').trim() || getDayName(normDate),
+          type: normType,
+          category: String(catVal || 'General').trim(),
+          description: String(descVal || normType).trim(),
+          paymentMethod: String(payVal || 'Cash').trim(),
+          amount: Number(cleanAmt.toFixed(2)),
+          cumulativeBalance: 0
+        });
+      });
+
+      recalculateRunningBalances(transactions);
+      return { transactions, skipped };
+    }
+
+    // --- Write Queue (S1) ---
+    function loadWriteQueue() {
+      try {
+        const raw = localStorage.getItem(WRITE_QUEUE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function saveWriteQueue(q) {
+      localStorage.setItem(WRITE_QUEUE_KEY, JSON.stringify(q));
+      updateQueueBadge();
+    }
+
+    function updateQueueBadge() {
+      const queue = loadWriteQueue();
+      const pill = document.getElementById('queueStatusPill');
+      const text = document.getElementById('queueStatusText');
+      if (!pill || !text) return;
+      if (queue.length > 0) {
+        const failedCount = queue.filter(op => op.status === 'failed').length;
+        pill.classList.remove('hidden');
+        text.textContent = failedCount > 0 ? `${failedCount} failed / ${queue.length} queued` : `${queue.length} saving...`;
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function enqueueWriteOp(type, payload) {
+      const queue = loadWriteQueue();
+      const op = { opId: generateUUID(), type, payload, createdAt: new Date().toISOString(), status: 'pending', error: '' };
+      queue.push(op);
+      saveWriteQueue(queue);
+      rebuildEffectiveTransactions();
+      flushWriteQueue();
+      return op.opId;
+    }
+
+    function applySingleOpToMap(txMap, op) {
+      const p = op.payload;
+      if (!p) return;
+      if (op.type === 'add' && p.id) {
+        txMap.set(p.id, {
+          id: p.id, rowIndex: 999999, date: p.date, day: p.day || getDayName(p.date),
+          type: p.type, category: p.category, description: p.description,
+          paymentMethod: p.paymentMethod, amount: Number(p.amount), cumulativeBalance: 0,
+          _syncStatus: op.status, _opId: op.opId, _error: op.error
+        });
+      } else if (op.type === 'edit' && p.id && txMap.has(p.id)) {
+        const cur = txMap.get(p.id);
+        txMap.set(p.id, {
+          ...cur,
+          date: p.date ?? cur.date, day: p.day ?? cur.day, type: p.type ?? cur.type,
+          category: p.category ?? cur.category, description: p.description ?? cur.description,
+          paymentMethod: p.paymentMethod ?? cur.paymentMethod,
+          amount: p.amount != null ? Number(p.amount) : cur.amount,
+          _syncStatus: op.status, _opId: op.opId, _error: op.error
+        });
+      } else if (op.type === 'delete' && p.id && txMap.has(p.id)) {
+        if (op.status === 'failed') {
+          txMap.set(p.id, { ...txMap.get(p.id), _syncStatus: 'failed', _opId: op.opId, _error: op.error });
+        } else {
+          txMap.delete(p.id);
+        }
+      } else if (op.type === 'batch' && Array.isArray(p.ops)) {
+        p.ops.forEach(subOp => applySingleOpToMap(txMap, { opId: op.opId, type: subOp.action, payload: subOp, status: op.status, error: op.error }));
+      }
+    }
+
+    function rebuildEffectiveTransactions() {
+      const txMap = new Map();
+      serverTransactions.forEach(tx => txMap.set(tx.id, { ...tx, _syncStatus: 'saved' }));
+      loadWriteQueue().forEach(op => applySingleOpToMap(txMap, op));
+      const merged = Array.from(txMap.values());
+      recalculateRunningBalances(merged);
+      rawTransactions = merged;
+      flaggedTransfersReport = rawTransactions.filter(tx => tx.type === 'Transfer' && getTransferDirection(tx).ambiguous);
+      unknownMethodsReport = rawTransactions.filter(tx => !isKnownPaymentMethod(tx.paymentMethod));
+      updateHealthHeaderIndicator();
+      updateNegativeWalletBanner();
+      updateReconcileReminderDot();
+      populateDropdowns();
+      applyFilters();
+    }
+
+    function getApiConfig() {
+      return {
+        url: (localStorage.getItem(LOCAL_STORAGE_KEY) || DEFAULT_LIVE_CSV_URL).trim(),
+        token: (localStorage.getItem(API_TOKEN_KEY) || '').trim()
+      };
+    }
+
+    async function postToAppsScript(bodyObj) {
+      const { url, token } = getApiConfig();
+      if (!url) throw new Error('Apps Script URL not configured');
+      if (!token) throw new Error('API Token missing — open Settings');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...bodyObj, token })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json || json.ok !== true) throw new Error((json && json.error) ? json.error : 'Server rejected request');
+      return json;
+    }
+
+    async function flushWriteQueue() {
+      if (isFlushingQueue) return;
+      const queue = loadWriteQueue();
+      const nextIdx = queue.findIndex(op => op.status === 'pending');
+      if (nextIdx === -1) { updateQueueBadge(); return; }
+
+      isFlushingQueue = true;
+      const op = queue[nextIdx];
+      op.status = 'sending'; op.error = '';
+      saveWriteQueue(queue);
+      rebuildEffectiveTransactions();
+      setLiveBadgeState('syncing');
+
+      try {
+        await postToAppsScript(op.payload);
+        const freshQueue = loadWriteQueue().filter(item => item.opId !== op.opId);
+        saveWriteQueue(freshQueue);
+        isFlushingQueue = false;
+        showToast('Saved to Sheet');
+        if (freshQueue.some(item => item.status === 'pending')) await flushWriteQueue();
+        else await syncData(true);
+      } catch (err) {
+        const freshQueue = loadWriteQueue();
+        const target = freshQueue.find(item => item.opId === op.opId);
+        if (target) { target.status = 'failed'; target.error = err.message || 'Sync failed'; }
+        saveWriteQueue(freshQueue);
+        isFlushingQueue = false;
+        rebuildEffectiveTransactions();
+        setLiveBadgeState('error');
+        showToast(`Save failed: ${err.message}`, true);
+      }
+    }
+
+    function retryFailedOp(opId) {
+      const queue = loadWriteQueue();
+      const op = queue.find(item => item.opId === opId);
+      if (!op) return;
+      op.status = 'pending'; op.error = '';
+      saveWriteQueue(queue);
+      rebuildEffectiveTransactions();
+      flushWriteQueue();
+    }
+
+    function retryAllFailedOps() {
+      const queue = loadWriteQueue();
+      let changed = false;
+      queue.forEach(op => { if (op.status === 'failed') { op.status = 'pending'; op.error = ''; changed = true; } });
+      if (changed) { saveWriteQueue(queue); rebuildEffectiveTransactions(); flushWriteQueue(); closeHealthModal(); }
+    }
+
+    function discardFailedOp(opId) {
+      saveWriteQueue(loadWriteQueue().filter(item => item.opId !== opId));
+      rebuildEffectiveTransactions();
+      renderHealthModalContent();
+    }
+
+    function setLiveBadgeState(state, detailText = '') {
+      const badge = document.getElementById('liveStatusBadge');
+      if (!badge) return;
+      const queueLen = loadWriteQueue().length;
+      const suffix = queueLen > 0 ? ` (${queueLen})` : '';
+      badge.className = 'hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-medium border backdrop-blur-md transition ';
+      if (state === 'syncing') { badge.className += 'bg-indigo-400/15 text-indigo-200 border-indigo-400/30'; badge.textContent = `Syncing...${suffix}`; }
+      else if (state === 'synced') { badge.className += 'bg-emerald-400/10 text-emerald-300 border-emerald-400/30'; badge.textContent = `Synced ${detailText}${suffix}`; }
+      else if (state === 'offline') { badge.className += 'bg-amber-400/15 text-amber-200 border-amber-400/35'; badge.textContent = `Offline${detailText ? ' / ' + detailText : ''}${suffix}`; }
+      else { badge.className += 'bg-rose-400/15 text-rose-200 border-rose-400/35'; badge.textContent = `Error${suffix}`; }
+    }
+
+    async function syncData(force = false) {
+      const queue = loadWriteQueue();
+      if (!force && queue.some(q => q.status === 'pending' || q.status === 'sending')) return;
+
+      const { token } = getApiConfig();
+      updateTokenIndicator();
+      if (!token) {
+        setLiveBadgeState('error');
+        hideSkeleton();
+        if (!isInitialLoadDone) { isInitialLoadDone = true; loadCachedSnapshotIfAvailable(); openSettingsModal(); }
+        return;
+      }
+
+      const reqId = ++syncRequestCounter;
+      setLiveBadgeState('syncing');
+      try {
+        const resJson = await postToAppsScript({ action: 'list' });
+        if (reqId !== syncRequestCounter) return;
+        if (!Array.isArray(resJson.data)) throw new Error('Invalid data payload from server');
+
+        const { transactions, skipped } = parseJSONTransactions(resJson.data);
+        serverTransactions = transactions;
+        skippedRowsReport = skipped;
+
+        const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(CACHE_DATA_KEY, JSON.stringify(serverTransactions));
+        localStorage.setItem(CACHE_TIME_KEY, nowTime);
+        document.getElementById('lastSyncTime').textContent = nowTime;
+        setLiveBadgeState('synced', nowTime);
+
+        if (skippedRowsReport.length > 0 && !skippedBannerDismissed) {
+          document.getElementById('skippedRowsBanner').classList.remove('hidden');
+          document.getElementById('skippedRowsText').textContent = `${skippedRowsReport.length} row(s) skipped during sync due to invalid/missing fields.`;
+        } else {
+          document.getElementById('skippedRowsBanner').classList.add('hidden');
+        }
+        isInitialLoadDone = true;
+        hideSkeleton();
+        rebuildEffectiveTransactions();
+      } catch (err) {
+        if (reqId !== syncRequestCounter) return;
+        isInitialLoadDone = true;
+        hideSkeleton();
+        const loadedCache = loadCachedSnapshotIfAvailable();
+        const cachedTime = localStorage.getItem(CACHE_TIME_KEY) || '';
+        if (!navigator.onLine || loadedCache) {
+          setLiveBadgeState('offline', cachedTime);
+          if (cachedTime) document.getElementById('lastSyncTime').textContent = `Cached (${cachedTime})`;
+        } else setLiveBadgeState('error');
+        showToast(`Sync error: ${err.message}`, true);
+      }
+    }
+
+    function loadCachedSnapshotIfAvailable() {
+      try {
+        const raw = localStorage.getItem(CACHE_DATA_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) { serverTransactions = parsed; rebuildEffectiveTransactions(); return true; }
+      } catch (e) {}
+      return false;
+    }
+
+    function hideSkeleton() { const sk = document.getElementById('loadingSkeleton'); if (sk) sk.classList.add('hidden'); }
+    function dismissSkippedBanner() { skippedBannerDismissed = true; document.getElementById('skippedRowsBanner').classList.add('hidden'); }
+
+    function updateTokenIndicator() {
+      const dot = document.getElementById('tokenMissingDot');
+      if (dot) dot.classList.toggle('hidden', Boolean(getApiConfig().token));
+    }
+    function openSettingsModal() {
+      const { url, token } = getApiConfig();
+      document.getElementById('settingsSheetUrl').value = url;
+      document.getElementById('settingsApiToken').value = token;
+      document.getElementById('settingsModal').classList.remove('hidden');
+      safeIcons();
+    }
+    function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
+    function handleSettingsSave(e) {
+      e.preventDefault();
+      const url = document.getElementById('settingsSheetUrl').value.trim();
+      const token = document.getElementById('settingsApiToken').value.trim();
+      if (url) localStorage.setItem(LOCAL_STORAGE_KEY, url);
+      localStorage.setItem(API_TOKEN_KEY, token);
+      updateTokenIndicator(); closeSettingsModal(); showToast('Settings saved');
+      flushWriteQueue(); syncData(true);
+    }
+    function clearLocalCacheAndResync() {
+      localStorage.removeItem(CACHE_DATA_KEY); localStorage.removeItem(CACHE_TIME_KEY);
+      skippedBannerDismissed = false; closeSettingsModal(); syncData(true);
+    }
+
+    function updateHealthHeaderIndicator() {
+      const failedOps = loadWriteQueue().filter(q => q.status === 'failed');
+      const total = skippedRowsReport.length + flaggedTransfersReport.length + unknownMethodsReport.length + failedOps.length;
+      const btn = document.getElementById('healthHeaderBtn');
+      const badge = document.getElementById('healthBadgeCount');
+      if (!btn || !badge) return;
+      if (total > 0) { btn.classList.remove('hidden'); btn.classList.add('flex'); badge.textContent = total; }
+      else { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+    }
+    function openHealthModal() { renderHealthModalContent(); document.getElementById('healthModal').classList.remove('hidden'); safeIcons(); }
+    function closeHealthModal() { document.getElementById('healthModal').classList.add('hidden'); }
+    function renderHealthModalContent() {
+      const body = document.getElementById('healthModalBody');
+      const failedOps = loadWriteQueue().filter(q => q.status === 'failed');
+      document.getElementById('retryAllFailedBtn').classList.toggle('hidden', failedOps.length === 0);
+      const sections = [];
+      if (failedOps.length > 0) {
+        sections.push(`<div class="p-3 rounded-2xl bg-rose-500/15 border border-rose-400/30 space-y-2"><div class="font-semibold text-rose-200">Failed Sync Operations (${failedOps.length})</div>${failedOps.map(op => `<div class="flex items-center justify-between gap-2 bg-black/25 p-2 rounded-xl"><div class="min-w-0"><div class="text-white font-medium truncate">${escapeHtml(op.type.toUpperCase())}: ${escapeHtml(op.payload.description || op.payload.id || 'Batch')}</div><div class="text-[10px] text-rose-300 truncate">${escapeHtml(op.error || 'Network error')}</div></div><div class="flex items-center gap-1 flex-shrink-0"><button onclick="retryFailedOp('${escapeAttr(op.opId)}')" class="px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-[10px] font-semibold">Retry</button><button onclick="discardFailedOp('${escapeAttr(op.opId)}')" class="px-2 py-1 rounded-lg bg-white/10 text-slate-300 text-[10px]">Drop</button></div></div>`).join('')}</div>`);
+      }
+      if (skippedRowsReport.length > 0) {
+        sections.push(`<div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-400/30 space-y-1.5"><div class="font-semibold text-amber-200">Skipped Sheet Rows (${skippedRowsReport.length})</div><div class="space-y-1 max-h-32 overflow-y-auto">${skippedRowsReport.map(s => `<div class="text-[11px] text-slate-200">• Row <strong>#${escapeHtml(s.rowIndex)}</strong>: ${escapeHtml(s.reason)}</div>`).join('')}</div></div>`);
+      }
+      if (flaggedTransfersReport.length > 0) {
+        sections.push(`<div class="p-3 rounded-2xl bg-indigo-500/15 border border-indigo-400/30 space-y-1.5"><div class="font-semibold text-indigo-200">Ambiguous Transfers Defaulted to Bank→Cash (${flaggedTransfersReport.length})</div><div class="space-y-1 max-h-32 overflow-y-auto">${flaggedTransfersReport.map(t => `<div class="text-[11px] text-slate-200">• ${escapeHtml(t.date)} — ${escapeHtml(t.description)} (Cat: ${escapeHtml(t.category)})</div>`).join('')}</div></div>`);
+      }
+      if (unknownMethodsReport.length > 0) {
+        sections.push(`<div class="p-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 space-y-1.5"><div class="font-semibold text-cyan-200">Unknown Payment Methods Treated as Cash (${unknownMethodsReport.length})</div><div class="space-y-1 max-h-32 overflow-y-auto">${unknownMethodsReport.map(t => `<div class="text-[11px] text-slate-200">• ${escapeHtml(t.date)} — ${escapeHtml(t.description)} (Method: "${escapeHtml(t.paymentMethod)}")</div>`).join('')}</div></div>`);
+      }
+      body.innerHTML = sections.length > 0 ? sections.join('') : '<div class="text-center py-6 text-emerald-300">All records look clean and consistent!</div>';
+    }
+
+    function updateNegativeWalletBanner() {
+      const wallets = getCumulativeWalletsAsOfToday();
+      const banner = document.getElementById('negativeWalletBanner');
+      const text = document.getElementById('negativeWalletText');
+      if (!banner || !text) return;
+      const neg = [];
+      if (wallets.cash < 0) neg.push(`Cash (${formatCurrency(wallets.cash)})`);
+      if (wallets.bank < 0) neg.push(`Bank (${formatCurrency(wallets.bank)})`);
+      if (wallets.wallet < 0) neg.push(`E-Wallet (${formatCurrency(wallets.wallet)})`);
+      if (neg.length > 0) { banner.classList.remove('hidden'); text.textContent = `${neg.join(', ')} is negative — an ATM withdrawal or transfer may be missing.`; }
+      else banner.classList.add('hidden');
+    }
+    function openTransferQuick() { openAddModal(); document.getElementById('txType').value = 'ATM_Withdraw'; updateCategoryOptions(); updateModalWalletPreview(); }
+
+    function updateReconcileReminderDot() {
+      const dot = document.getElementById('reconcileDueDot');
+      if (!dot) return;
+      const last = localStorage.getItem(LAST_RECONCILE_KEY);
+      dot.classList.toggle('hidden', Boolean(last && (Date.now() - Number(last)) < 7 * 86400000));
+    }
+    function getCumulativeWalletsAsOfToday() {
+      const todayStr = getCairoTodayStr();
+      return calculateWallets(rawTransactions.filter(item => item.date <= todayStr));
+    }
+    function openReconcileModal() {
+      const wallets = getCumulativeWalletsAsOfToday();
+      document.getElementById('recAppBank').textContent = formatRawCurrency(wallets.bank);
+      document.getElementById('recAppWallet').textContent = formatRawCurrency(wallets.wallet);
+      document.getElementById('recAppCash').textContent = formatRawCurrency(wallets.cash);
+      document.getElementById('recActualBank').value = wallets.bank.toFixed(2);
+      document.getElementById('recActualWallet').value = wallets.wallet.toFixed(2);
+      document.getElementById('recActualCash').value = wallets.cash.toFixed(2);
+      const trackingRows = rawTransactions.filter(t => String(t.category || '').toLowerCase() === 'tracking error').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      const histBox = document.getElementById('reconcileHistoryBox');
+      if (trackingRows.length > 0) {
+        histBox.classList.remove('hidden');
+        document.getElementById('reconcileHistoryList').innerHTML = trackingRows.map(t => `<div class="flex justify-between text-slate-300"><span>${escapeHtml(t.date)} • ${escapeHtml(t.description)}</span><span class="font-mono-amount ${t.type === 'Income' ? 'text-emerald-300' : 'text-rose-300'}">${t.type === 'Income' ? '+' : '-'}${formatRawCurrency(t.amount)}</span></div>`).join('');
+      } else histBox.classList.add('hidden');
+      updateReconcilePreview();
+      document.getElementById('reconcileModal').classList.remove('hidden');
+      safeIcons();
+    }
+    function closeReconcileModal() { document.getElementById('reconcileModal').classList.add('hidden'); }
+    function suggestDiscrepancyReasons(bucket, diff) {
+      const absDiff = Math.abs(diff), hints = [];
+      const matchingTx = rawTransactions.find(t => getWalletBucket(t.paymentMethod) === bucket && Math.abs(t.amount - absDiff) < 0.01);
+      if (matchingTx) hints.push(`matches "${matchingTx.description}" (${matchingTx.date})`);
+      if (diff < 0 && absDiff <= 25 && (bucket === 'bank' || bucket === 'wallet')) hints.push('possible unlogged ATM/transfer fees');
+      return hints.length > 0 ? ` — <em>${escapeHtml(hints.join('; '))}</em>` : '';
+    }
+    function updateReconcilePreview() {
+      const wallets = getCumulativeWalletsAsOfToday();
+      const actBank = parseFloat(document.getElementById('recActualBank').value);
+      const actWallet = parseFloat(document.getElementById('recActualWallet').value);
+      const actCash = parseFloat(document.getElementById('recActualCash').value);
+      const dBank = isNaN(actBank) ? 0 : fromCents(toCents(actBank) - toCents(wallets.bank));
+      const dWallet = isNaN(actWallet) ? 0 : fromCents(toCents(actWallet) - toCents(wallets.wallet));
+      const dCash = isNaN(actCash) ? 0 : fromCents(toCents(actCash) - toCents(wallets.cash));
+      const lines = [];
+      if (dBank !== 0) lines.push(`• Bank: <strong>${dBank > 0 ? '+' : ''}${formatRawCurrency(dBank)}</strong> (${dBank > 0 ? 'Income' : 'Expense'})${suggestDiscrepancyReasons('bank', dBank)}`);
+      if (dWallet !== 0) lines.push(`• E-Wallet: <strong>${dWallet > 0 ? '+' : ''}${formatRawCurrency(dWallet)}</strong> (${dWallet > 0 ? 'Income' : 'Expense'})${suggestDiscrepancyReasons('wallet', dWallet)}`);
+      if (dCash !== 0) lines.push(`• Cash: <strong>${dCash > 0 ? '+' : ''}${formatRawCurrency(dCash)}</strong> (${dCash > 0 ? 'Income' : 'Expense'})${suggestDiscrepancyReasons('cash', dCash)}`);
+      document.getElementById('reconcilePreviewBox').innerHTML = lines.length === 0 ? 'All 3 wallets match your real balances! No adjustments needed.' : `<div class="font-semibold text-amber-200 mb-1">Tracking Error Adjustments to log:</div>` + lines.join('<br>');
+    }
+    function handleReconcileSubmit(e) {
+      e.preventDefault();
+      const wallets = getCumulativeWalletsAsOfToday();
+      const actBank = parseFloat(document.getElementById('recActualBank').value);
+      const actWallet = parseFloat(document.getElementById('recActualWallet').value);
+      const actCash = parseFloat(document.getElementById('recActualCash').value);
+      const diffs = [
+        { label: 'Bank', method: 'InstaPay', diff: isNaN(actBank) ? 0 : fromCents(toCents(actBank) - toCents(wallets.bank)) },
+        { label: 'E-Wallet', method: 'E-Wallet', diff: isNaN(actWallet) ? 0 : fromCents(toCents(actWallet) - toCents(wallets.wallet)) },
+        { label: 'Cash', method: 'Cash', diff: isNaN(actCash) ? 0 : fromCents(toCents(actCash) - toCents(wallets.cash)) }
+      ].filter(item => item.diff !== 0);
+      localStorage.setItem(LAST_RECONCILE_KEY, String(Date.now()));
+      updateReconcileReminderDot();
+      if (diffs.length === 0) { closeReconcileModal(); showToast('Balances already match!'); return; }
+      const todayStr = getCairoTodayStr(), dayStr = getDayName(todayStr);
+      const ops = diffs.map(item => ({ action: 'add', id: generateUUID(), date: todayStr, day: dayStr, type: item.diff > 0 ? 'Income' : 'Expense', category: 'Tracking Error', description: `Tracking Error (${item.label})`, paymentMethod: item.method, amount: Math.abs(item.diff) }));
+      closeReconcileModal(); showToast(`Saving ${diffs.length} adjustment(s)...`);
+      if (ops.length === 1) enqueueWriteOp('add', ops[0]);
+      else enqueueWriteOp('batch', { action: 'batch', ops });
+    }
+
+    function loadCustomPresets() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_PRESETS_KEY);
+        if (raw === null) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+    function saveCustomPresets(list) {
+      localStorage.setItem(CUSTOM_PRESETS_KEY, JSON.stringify(list));
+    }
+    function renderFrequentPresets() {
+      const row = document.getElementById('frequentPresetsRow');
+      if (!row) return;
+      let presets = loadCustomPresets();
+      if (presets === null) {
+        // Seed once from history on first run, then user has 100% manual control
+        if (rawTransactions.length > 0) {
+          const freqMap = new Map();
+          rawTransactions.forEach(tx => {
+            if ((tx.type !== 'Expense' && tx.type !== 'Income') || String(tx.category || '').toLowerCase() === 'tracking error') return;
+            const key = tx.description.trim().toLowerCase();
+            if (!key) return;
+            const cur = freqMap.get(key) || { id: generateUUID(), label: tx.description.trim(), count: 0, amount: tx.amount, type: tx.type, category: tx.category, method: tx.paymentMethod };
+            cur.count += 1; cur.amount = tx.amount; cur.type = tx.type; cur.category = tx.category; cur.method = tx.paymentMethod;
+            freqMap.set(key, cur);
+          });
+          presets = Array.from(freqMap.values()).sort((a, b) => b.count - a.count).slice(0, 6).map(({ count, ...rest }) => rest);
+          saveCustomPresets(presets);
+        } else {
+          presets = [];
+        }
+      }
+      window._topPresetsCache = presets;
+      const chipsHtml = presets.map((item, idx) => `
+        <div class="inline-flex items-center rounded-lg glass-pill whitespace-nowrap overflow-hidden flex-shrink-0">
+          <button type="button" onclick="applyPresetByIndex(${idx})" class="pl-2.5 pr-1.5 py-1 text-[10px] flex items-center gap-1 hover:bg-white/10 transition">
+            <span class="text-white font-medium">${escapeHtml(item.label)}</span>
+            <span class="font-mono-amount text-slate-400">${escapeHtml(item.amount)}${item.delivery > 0 ? `<span class="text-orange-300">+${escapeHtml(item.delivery)}</span>` : ''}</span>
+          </button>
+          <button type="button" onclick="deleteCustomPreset(${idx})" title="Remove preset" class="px-1.5 py-1 text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition">
+            <i data-lucide="x" class="w-2.5 h-2.5"></i>
+          </button>
+        </div>
+      `).join('');
+      const addBtnHtml = `<button type="button" onclick="openPresetModal()" class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 border border-indigo-400/35 whitespace-nowrap flex items-center gap-1 flex-shrink-0 transition"><i data-lucide="plus" class="w-3 h-3"></i><span>New Preset</span></button>`;
+      row.innerHTML = chipsHtml + addBtnHtml;
+      safeIcons();
+    }
+    function applyPresetByIndex(idx) {
+      const item = (window._topPresetsCache || [])[idx];
+      if (!item) return;
+      openAddModal();
+      document.getElementById('txType').value = item.type;
+      updateCategoryOptions();
+      if ([...document.getElementById('txCategory').options].some(o => o.value === item.category)) document.getElementById('txCategory').value = item.category;
+      onTransferCategoryChange();
+      document.getElementById('txDescription').value = item.label;
+      document.getElementById('txAmount').value = item.amount;
+      document.getElementById('txFees').value = (item.type === 'Expense' && item.delivery > 0 && item.category !== 'Delivery') ? item.delivery : '';
+      document.getElementById('txPayment').value = item.method;
+      updateModalWalletPreview();
+    }
+    function deleteCustomPreset(idx) {
+      const presets = loadCustomPresets() || [];
+      if (idx < 0 || idx >= presets.length) return;
+      presets.splice(idx, 1);
+      saveCustomPresets(presets);
+      renderFrequentPresets();
+      showToast('Preset removed');
+    }
+    function updatePresetDeliveryVisibility() {
+      const t = document.getElementById('presetType').value;
+      const c = document.getElementById('presetCategory').value;
+      const show = t === 'Expense' && c !== 'Delivery';
+      const wrap = document.getElementById('presetDeliveryWrapper');
+      if (wrap) wrap.classList.toggle('hidden', !show);
+      if (!show) document.getElementById('presetDelivery').value = '';
+    }
+    function updatePresetCategoryOptions() {
+      const t = document.getElementById('presetType').value;
+      const cats = SHEET_CATEGORIES[t] || ['Other'];
+      const sel = document.getElementById('presetCategory');
+      sel.innerHTML = '';
+      cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+      updatePresetDeliveryVisibility();
+    }
+    function openPresetModal() {
+      document.getElementById('presetLabel').value = '';
+      document.getElementById('presetAmount').value = '';
+      document.getElementById('presetDelivery').value = '';
+      document.getElementById('presetType').value = 'Expense';
+      document.getElementById('presetMethod').value = localStorage.getItem(LAST_METHOD_KEY) || 'Cash';
+      updatePresetCategoryOptions();
+      document.getElementById('presetModal').classList.remove('hidden');
+      safeIcons();
+      setTimeout(() => document.getElementById('presetLabel').focus(), 50);
+    }
+    function closePresetModal() {
+      document.getElementById('presetModal').classList.add('hidden');
+    }
+    function handlePresetSubmit(e) {
+      e.preventDefault();
+      const label = document.getElementById('presetLabel').value.trim();
+      const amount = Number((parseFloat(document.getElementById('presetAmount').value) || 0).toFixed(2));
+      const type = document.getElementById('presetType').value;
+      const category = document.getElementById('presetCategory').value;
+      const method = document.getElementById('presetMethod').value;
+      const delivery = (type === 'Expense' && category !== 'Delivery') ? Number((parseFloat(document.getElementById('presetDelivery').value) || 0).toFixed(2)) : 0;
+      if (!label || amount <= 0) return;
+      const presets = loadCustomPresets() || [];
+      presets.push({ id: generateUUID(), label, amount, delivery, type, category, method });
+      saveCustomPresets(presets);
+      closePresetModal();
+      renderFrequentPresets();
+      showToast(`Preset "${label}" added`);
+    }
+    function guessCategoryFromHistory(desc, type) {
+      const needle = desc.trim().toLowerCase();
+      if (!needle) return null;
+      const counts = {};
+      rawTransactions.forEach(tx => { if (tx.type === type && tx.description.trim().toLowerCase() === needle) counts[tx.category] = (counts[tx.category] || 0) + 1; });
+      let best = null, bestCount = 0;
+      Object.entries(counts).forEach(([cat, cnt]) => { if (cnt > bestCount) { best = cat; bestCount = cnt; } });
+      return best;
+    }
+    function onDescriptionSuggestCategory() {
+      if (document.getElementById('editIndex').value === '1') return;
+      const rawType = document.getElementById('txType').value;
+      if (!['Expense', 'Income', 'Savings'].includes(rawType)) return;
+      const guessed = guessCategoryFromHistory(document.getElementById('txDescription').value, rawType);
+      const sel = document.getElementById('txCategory');
+      if (guessed && [...sel.options].some(o => o.value === guessed)) sel.value = guessed;
+    }
+    function handleQuickEntrySubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('quickEntryInput');
+      const rawText = input.value.trim();
+      if (!rawText) return;
+      let isIncome = false, amount = null, deliveryAmt = 0, method = localStorage.getItem(LAST_METHOD_KEY) || 'Cash';
+      const descTokens = [];
+      const tokens = rawText.split(/\s+/);
+      const cashAliases = ['cash', 'كاش', 'نقدي', 'نقدا', 'نقداً'];
+      const instaAliases = ['instapay', 'insta', 'انستا', 'انستاباي', 'إنستا', 'إنستاباي', 'انستا باي', 'إنستا باي'];
+      const cardAliases = ['card', 'bank', 'visa', 'mastercard', 'كارد', 'فيزا', 'بنك', 'بطاقة', 'الفيزا', 'الكارد', 'البنك', 'بنك كارد', 'بطاقة بنكية'];
+      const walletAliases = ['wallet', 'ewallet', 'e-wallet', 'vodafone', 'vf', 'محفظة', 'محفظه', 'المحفظة', 'المحفظه', 'فودافون', 'محفظة إلكترونية', 'محفظة الكترونية', 'فودافون كاش', 'اتصالات كاش', 'اورنج كاش', 'وي باي'];
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        const low = tok.toLowerCase();
+        const twoWords = (i + 1 < tokens.length) ? `${low} ${tokens[i + 1].toLowerCase()}` : '';
+
+        if (twoWords) {
+          if (instaAliases.includes(twoWords)) { method = 'InstaPay'; i++; continue; }
+          if (cardAliases.includes(twoWords)) { method = 'Bank Card'; i++; continue; }
+          if (walletAliases.includes(twoWords)) { method = 'E-Wallet'; i++; continue; }
+        }
+        if (cashAliases.includes(low)) { method = 'Cash'; continue; }
+        if (instaAliases.includes(low)) { method = 'InstaPay'; continue; }
+        if (cardAliases.includes(low)) { method = 'Bank Card'; continue; }
+        if (walletAliases.includes(low)) { method = 'E-Wallet'; continue; }
+        // Support "300+30" (amount+delivery)
+        const splitMatch = tok.match(/^(\d+(?:\.\d+)?)\+(\d+(?:\.\d+)?)$/);
+        if (splitMatch && amount === null) {
+          amount = parseFloat(splitMatch[1]);
+          deliveryAmt = parseFloat(splitMatch[2]);
+          continue;
+        }
+        // Support "del 30" / "delivery 30" / "دلفري 30" / "ديليفري 30"
+        if (['del', 'delivery', 'دلفري', 'ديليفري'].includes(low) && i + 1 < tokens.length) {
+          const nextNum = tokens[i + 1].match(/^(\d+(?:\.\d+)?)$/);
+          if (nextNum) { deliveryAmt = parseFloat(nextNum[1]); i++; continue; }
+        }
+        const numMatch = tok.match(/^([+-])?(\d+(?:\.\d+)?)$/);
+        if (numMatch && amount === null) { if (numMatch[1] === '+') isIncome = true; amount = parseFloat(numMatch[2]); continue; }
+        descTokens.push(tok);
+      }
+      if (!amount || amount <= 0 || descTokens.length === 0) { showToast('Format: "coffee 45" or "baraka 300+30 cash"', true); return; }
+      const description = descTokens.join(' '), txType = isIncome ? 'Income' : 'Expense';
+      const category = guessCategoryFromHistory(description, txType) || 'Other', todayStr = getCairoTodayStr(), dayStr = getDayName(todayStr);
+      localStorage.setItem(LAST_METHOD_KEY, method);
+      input.value = ''; showToast('Saving...');
+      const mainOp = { action: 'add', id: generateUUID(), date: todayStr, day: dayStr, type: txType, category, description, paymentMethod: method, amount: Number(amount.toFixed(2)) };
+      if (!isIncome && deliveryAmt > 0) {
+        const delOp = { action: 'add', id: generateUUID(), date: todayStr, day: dayStr, type: 'Expense', category: 'Delivery', description: `Delivery: ${description}`, paymentMethod: method, amount: Number(deliveryAmt.toFixed(2)) };
+        enqueueWriteOp('batch', { action: 'batch', ops: [mainOp, delOp] });
+      } else {
+        enqueueWriteOp('add', mainOp);
+      }
+    }
+
+    function bufferToBase64url(buffer) { let s = ''; new Uint8Array(buffer).forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+    function base64urlToBuffer(b64u) { const b64 = b64u.replace(/-/g, '+').replace(/_/g, '/'), pad = b64.length % 4 === 0 ? '' : '='.repeat(4 - (b64.length % 4)), bin = atob(b64 + pad), bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return bytes.buffer; }
+    function updateBiometricUI() { const has = Boolean(localStorage.getItem(BIO_CRED_ID_KEY)), btn = document.getElementById('biometricSetupBtn'), dot = document.getElementById('biometricActiveDot'); if (!btn || !dot) return; dot.classList.toggle('hidden', !has); btn.title = has ? 'Biometric Lock Enabled (Click to Disable)' : 'Enable Biometric Lock'; }
+    async function handleBiometricButton() {
+      if (localStorage.getItem(BIO_CRED_ID_KEY)) { if (confirm('Disable Biometric App Lock?')) { localStorage.removeItem(BIO_CRED_ID_KEY); updateBiometricUI(); showToast('Biometric lock disabled'); } return; }
+      if (!window.PublicKeyCredential) { showToast('Biometrics not supported', true); return; }
+      try {
+        const challenge = new Uint8Array(32), userId = new Uint8Array(16); crypto.getRandomValues(challenge); crypto.getRandomValues(userId);
+        const cred = await navigator.credentials.create({ publicKey: { challenge, rp: { name: 'SpendWise', id: window.location.hostname }, user: { id: userId, name: 'kenawy@spendwise.app', displayName: 'Kenawy' }, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' }, timeout: 60000 } });
+        if (cred && cred.rawId) { localStorage.setItem(BIO_CRED_ID_KEY, bufferToBase64url(cred.rawId)); updateBiometricUI(); showToast('Biometric lock registered!'); }
+      } catch (err) { showToast('Biometric setup cancelled', true); }
+    }
+    async function authenticateBiometric() {
+      const credId = localStorage.getItem(BIO_CRED_ID_KEY);
+      if (!credId) { document.getElementById('biometricLockScreen').classList.add('hidden'); return; }
+      const st = document.getElementById('bioLockStatusMsg'); st.classList.add('hidden');
+      try {
+        const challenge = new Uint8Array(32); crypto.getRandomValues(challenge);
+        await navigator.credentials.get({ publicKey: { challenge, rpId: window.location.hostname, allowCredentials: [{ type: 'public-key', id: base64urlToBuffer(credId) }], userVerification: 'required', timeout: 60000 } });
+        document.getElementById('biometricLockScreen').classList.add('hidden'); showToast('Unlocked');
+      } catch (err) { st.textContent = 'Verification failed. Tap button to try again.'; st.classList.remove('hidden'); }
+    }
+    function checkInitialBiometricLock() { updateBiometricUI(); if (localStorage.getItem(BIO_CRED_ID_KEY)) { document.getElementById('biometricLockScreen').classList.remove('hidden'); safeIcons(); setTimeout(() => authenticateBiometric(), 250); } }
+
+    function syncPrivacyIcon() { const icon = document.getElementById('privacyIcon'); if (icon) { icon.setAttribute('data-lucide', isPrivacyMode ? 'eye-off' : 'eye'); safeIcons(); } }
+    function togglePrivacyMode() { isPrivacyMode = !isPrivacyMode; syncPrivacyIcon(); applyFilters(); }
+    function toggleFullScreen() { if (!document.fullscreenElement) { if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } else { if (document.exitFullscreen) document.exitFullscreen(); } }
+    document.addEventListener('fullscreenchange', () => { const icon = document.getElementById('fullscreenIcon'); if (icon) { icon.setAttribute('data-lucide', document.fullscreenElement ? 'minimize-2' : 'maximize-2'); safeIcons(); } });
+    function toggleMobileFilters() {
+      const panel = document.getElementById('advancedFiltersPanel'), chevron = document.getElementById('mobileFilterChevron'), btnText = document.getElementById('mobileFilterToggleText');
+      mobileFiltersOpen = !mobileFiltersOpen;
+      panel.classList.toggle('hidden', !mobileFiltersOpen); panel.classList.toggle('grid', mobileFiltersOpen);
+      chevron.classList.toggle('rotate-180', mobileFiltersOpen); btnText.textContent = mobileFiltersOpen ? 'Hide' : 'Filters';
+    }
+    function updateActiveFilterBadge() {
+      let c = 0;
+      if (document.getElementById('typeFilter').value !== 'all') c++;
+      if (document.getElementById('categoryFilter').value !== 'all') c++;
+      if (document.getElementById('paymentFilter').value !== 'all') c++;
+      if (activeQuickRange === 'custom') c++;
+      const b = document.getElementById('activeFilterCountBadge');
+      b.classList.toggle('hidden', c === 0); if (c > 0) b.textContent = c;
+    }
+    function showToast(message, isError = false, showUndo = false) {
+      const toast = document.getElementById('toast'), icon = document.getElementById('toastIcon'), undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMsg').textContent = message;
+      icon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+      icon.className = `w-4 h-4 flex-shrink-0 ${isError ? 'text-rose-300' : 'text-emerald-300'}`;
+      undoBtn.classList.toggle('hidden', !showUndo);
+      safeIcons();
+      if (toastTimer) clearTimeout(toastTimer);
+      toast.classList.remove('translate-y-24', 'opacity-0'); toast.classList.add('translate-y-0', 'opacity-100');
+      toastTimer = setTimeout(() => { toast.classList.remove('translate-y-0', 'opacity-100'); toast.classList.add('translate-y-24', 'opacity-0'); pendingUndoSnapshot = null; }, showUndo ? 8000 : 3000);
+    }
+
+    function setTimelineMode(mode) { timelineMode = mode; document.getElementById('chartModeFlow').className = mode === 'flow' ? 'px-2.5 py-1 rounded-lg glass-pill-active font-medium' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white'; document.getElementById('chartModeBalance').className = mode === 'balance' ? 'px-2.5 py-1 rounded-lg glass-pill-active font-medium' : 'px-2.5 py-1 rounded-lg text-slate-300 hover:text-white'; renderCharts(getScopeTransactions()); }
+    function setPaymentMode(mode) { currentPaymentMode = mode; ['Expense', 'Income', 'Savings'].forEach(m => { const el = document.getElementById('payMode' + m); if (el) el.className = m === mode ? 'px-2 py-1 rounded-lg glass-pill-active font-medium' : 'px-2 py-1 rounded-lg text-slate-300 hover:text-white'; }); renderCharts(getScopeTransactions()); }
+    function setQuickType(typeVal) { document.getElementById('typeFilter').value = typeVal; syncTypePills(); applyFilters(); }
+    function filterByDelivery() { const cf = document.getElementById('categoryFilter'); if ([...cf.options].some(o => o.value === 'Delivery')) { cf.value = cf.value === 'Delivery' ? 'all' : 'Delivery'; applyFilters(); } }
+    function syncTypePills() { const t = document.getElementById('typeFilter').value; ['all', 'Income', 'Expense', 'Savings', 'Pending', 'Transfer'].forEach(v => { const el = document.getElementById('pill' + (v === 'all' ? 'All' : v)); if (el) el.className = v === t ? 'px-3 py-1.5 rounded-xl text-xs font-medium glass-pill-active whitespace-nowrap' : 'px-3 py-1.5 rounded-xl text-xs font-medium glass-pill whitespace-nowrap'; }); }
+    function setQuickDate(range) {
+      activeQuickRange = range;
+      const today = new Date(), localToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const df = document.getElementById('dateFrom'), dt = document.getElementById('dateTo');
+      ['btnToday', 'btnYesterday', 'btn7Days', 'btnMonth', 'btnAll'].forEach(id => { const b = document.getElementById(id); if (b) b.className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill whitespace-nowrap'; });
+      if (range === 'today') { const s = formatDateStr(localToday); df.value = s; dt.value = s; document.getElementById('btnToday').className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill-active font-medium whitespace-nowrap'; }
+      else if (range === 'yesterday') { const y = new Date(localToday); y.setDate(localToday.getDate() - 1); const s = formatDateStr(y); df.value = s; dt.value = s; document.getElementById('btnYesterday').className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill-active font-medium whitespace-nowrap'; }
+      else if (range === 'last_7_days') { const p = new Date(localToday); p.setDate(localToday.getDate() - 6); df.value = formatDateStr(p); dt.value = formatDateStr(localToday); document.getElementById('btn7Days').className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill-active font-medium whitespace-nowrap'; }
+      else if (range === 'this_month') { df.value = formatDateStr(new Date(localToday.getFullYear(), localToday.getMonth(), 1)); dt.value = formatDateStr(new Date(localToday.getFullYear(), localToday.getMonth() + 1, 0)); document.getElementById('btnMonth').className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill-active font-medium whitespace-nowrap'; }
+      else if (range === 'all') { df.value = ''; dt.value = ''; document.getElementById('btnAll').className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill-active font-medium whitespace-nowrap'; }
+      applyFilters();
+    }
+    function onCustomDateChange() { activeQuickRange = 'custom'; ['btnToday', 'btnYesterday', 'btn7Days', 'btnMonth', 'btnAll'].forEach(id => { const b = document.getElementById(id); if (b) b.className = 'date-quick-btn px-3 py-1.5 text-xs rounded-xl glass-pill whitespace-nowrap'; }); applyFilters(); }
+
+    function populateDropdowns() {
+      const cf = document.getElementById('categoryFilter'), curCat = cf.value;
+      const cats = Array.from(new Set(rawTransactions.map(t => t.category))).filter(Boolean).sort();
+      cf.innerHTML = ''; const a1 = document.createElement('option'); a1.value = 'all'; a1.textContent = 'All Categories'; cf.appendChild(a1);
+      cats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; cf.appendChild(o); });
+      if (cats.includes(curCat)) cf.value = curCat;
+
+      const pf = document.getElementById('paymentFilter'), curPay = pf.value;
+      const pays = Array.from(new Set(rawTransactions.map(t => t.paymentMethod))).filter(Boolean).sort();
+      pf.innerHTML = ''; const a2 = document.createElement('option'); a2.value = 'all'; a2.textContent = 'All Methods'; pf.appendChild(a2);
+      pays.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; pf.appendChild(o); });
+      if (pays.includes(curPay)) pf.value = curPay;
+    }
+
+    function getScopeTransactions() {
+      const cat = document.getElementById('categoryFilter').value, pay = document.getElementById('paymentFilter').value;
+      const df = document.getElementById('dateFrom').value, dt = document.getElementById('dateTo').value;
+      return rawTransactions.filter(item => (!df || item.date >= df) && (!dt || item.date <= dt) && (cat === 'all' || item.category === cat) && (pay === 'all' || item.paymentMethod === pay));
+    }
+
+    function applyFilters() {
+      const type = document.getElementById('typeFilter').value, q = document.getElementById('searchInput').value.toLowerCase().trim();
+      updateActiveFilterBadge();
+      const scope = getScopeTransactions();
+      filteredTransactions = scope.filter(item => (type === 'all' || item.type === type) && (!q || item.description.toLowerCase().includes(q) || item.category.toLowerCase().includes(q) || item.paymentMethod.toLowerCase().includes(q)));
+      document.getElementById('pillAll').textContent = `All (${scope.length})`;
+      document.getElementById('pillIncome').textContent = `Income (${scope.filter(t => t.type === 'Income').length})`;
+      document.getElementById('pillExpense').textContent = `Expenses (${scope.filter(t => t.type === 'Expense').length})`;
+      document.getElementById('pillSavings').textContent = `Savings (${scope.filter(t => t.type === 'Savings').length})`;
+      document.getElementById('pillPending').textContent = `Pending (${scope.filter(t => t.type === 'Pending').length})`;
+      document.getElementById('pillTransfer').textContent = `Transfers (${scope.filter(t => t.type === 'Transfer').length})`;
+      filteredTransactions.sort((a, b) => b.date !== a.date ? b.date.localeCompare(a.date) : (b.rowIndex || 0) - (a.rowIndex || 0));
+      renderKPIs(scope); renderCharts(scope); renderTransactions(); renderFrequentPresets();
+    }
+
+    const isTrackingErrorRow = (tx) => String(tx.category || '').trim().toLowerCase() === 'tracking error';
+
+    function renderKPIs(scope) {
+      const exp = scope.filter(t => t.type === 'Expense' && !isTrackingErrorRow(t));
+      const inc = scope.filter(t => t.type === 'Income' && !isTrackingErrorRow(t));
+      const sav = scope.filter(t => t.type === 'Savings');
+      const totExp = fromCents(exp.reduce((a, c) => a + toCents(c.amount), 0));
+      const totInc = fromCents(inc.reduce((a, c) => a + toCents(c.amount), 0));
+      const totSav = fromCents(sav.reduce((a, c) => a + toCents(c.amount), 0));
+
+      const trackingRows = scope.filter(isTrackingErrorRow);
+      const trackingNet = fromCents(trackingRows.reduce((acc, t) => acc + (t.type === 'Income' ? toCents(t.amount) : -toCents(t.amount)), 0));
+      const trackingChip = document.getElementById('trackingAdjChip');
+      if (trackingRows.length > 0) { trackingChip.classList.remove('hidden'); document.getElementById('trackingAdjChipText').textContent = `Tracking adjustments: ${isPrivacyMode ? '******' : (trackingNet > 0 ? '+' : '') + formatRawCurrency(trackingNet)}`; }
+      else trackingChip.classList.add('hidden');
+
+      const totPending = fromCents(rawTransactions.filter(t => t.type === 'Pending').reduce((a, c) => a + toCents(c.amount), 0));
+      const pendingBadge = document.getElementById('pendingAlertBadge');
+      if (totPending > 0) { pendingBadge.classList.remove('hidden'); document.getElementById('pendingTotalAmount').textContent = formatCurrency(totPending); }
+      else pendingBadge.classList.add('hidden');
+
+      const totDelivery = fromCents(exp.filter(t => String(t.category || '').trim().toLowerCase() === 'delivery').reduce((a, c) => a + toCents(c.amount), 0));
+      const deliveryChip = document.getElementById('deliveryTotalChip');
+      if (deliveryChip) {
+        if (totDelivery > 0) { deliveryChip.classList.remove('hidden'); document.getElementById('deliveryTotalAmount').textContent = formatCurrency(totDelivery); }
+        else deliveryChip.classList.add('hidden');
+      }
+
+      const dt = document.getElementById('dateTo').value, todayStr = getCairoTodayStr(), cutoff = dt || todayStr;
+      const wallets = calculateWallets(rawTransactions.filter(item => item.date <= cutoff));
+      document.getElementById('kpiBalanceAsOfLabel').textContent = dt ? `Balance as of ${dt} (cumulative)` : `Balance as of today (${todayStr})`;
+      document.getElementById('kpiNetBalance').textContent = formatCurrency(wallets.total);
+      document.getElementById('kpiBankBalance').textContent = formatCurrency(wallets.bank);
+      document.getElementById('kpiWalletBalance').textContent = formatCurrency(wallets.wallet);
+      document.getElementById('kpiCashBalance').textContent = formatCurrency(wallets.cash);
+
+      document.getElementById('kpiIncome').textContent = formatCurrency(totInc);
+      document.getElementById('kpiIncomeCount').textContent = `${inc.length} entries`;
+      document.getElementById('kpiTotalExpenses').textContent = formatCurrency(totExp);
+      document.getElementById('kpiExpenseCount').textContent = `${exp.length} entries`;
+      document.getElementById('kpiSavings').textContent = formatCurrency(totSav);
+      document.getElementById('kpiSavingsMeta').textContent = `${sav.length} entries`;
+      const activeDays = new Set(exp.map(t => t.date)).size;
+      document.getElementById('kpiDailyAvg').textContent = formatCurrency(activeDays > 0 ? totExp / activeDays : 0);
+      const expCat = {}; exp.forEach(t => { expCat[t.category] = (expCat[t.category] || 0) + toCents(t.amount); });
+      let topCat = '-', topVal = 0; Object.entries(expCat).forEach(([k, v]) => { if (v > topVal) { topVal = v; topCat = k; } });
+      document.getElementById('kpiActiveDays').textContent = `Top: ${topCat}`;
+      safeIcons();
+    }
+
+    function renderCharts(scope) {
+      if (typeof window.Chart === 'undefined') return;
+      const palette = ['#818cf8', '#34d399', '#fbbf24', '#f472b6', '#a78bfa', '#22d3ee', '#fb923c', '#94a3b8'];
+      const chrono = [...scope].sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : (a.rowIndex || 0) - (b.rowIndex || 0));
+      const dates = Array.from(new Set(chrono.map(i => i.date))).sort();
+      const privacyTooltip = { backgroundColor: 'rgba(15,23,42,0.85)', borderColor: 'rgba(255,255,255,0.15)', borderWidth: 1, callbacks: { label: (ctx) => `${ctx.dataset.label || ctx.label || ''}: ${isPrivacyMode ? '****** EGP' : formatRawCurrency(ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.parsed)}` } };
+      const timelineScales = { x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#cbd5e1', font: { size: 9 } } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#cbd5e1', font: { size: 9 }, callback: (v) => isPrivacyMode ? '******' : v.toLocaleString('en-US') } } };
+
+      if (timelineChartInstance) timelineChartInstance.destroy();
+      const tCtx = document.getElementById('timelineChart').getContext('2d');
+      if (timelineMode === 'flow') {
+        timelineChartInstance = new Chart(tCtx, { type: 'bar', data: { labels: dates.length ? dates : ['No Data'], datasets: [
+          { label: 'Income', data: dates.map(d => fromCents(chrono.filter(x => x.date === d && x.type === 'Income' && !isTrackingErrorRow(x)).reduce((s, c) => s + toCents(c.amount), 0))), backgroundColor: 'rgba(52,211,153,0.85)', borderRadius: 6 },
+          { label: 'Expenses', data: dates.map(d => fromCents(chrono.filter(x => x.date === d && x.type === 'Expense' && !isTrackingErrorRow(x)).reduce((s, c) => s + toCents(c.amount), 0))), backgroundColor: 'rgba(251,113,133,0.85)', borderRadius: 6 },
+          { label: 'Savings', data: dates.map(d => fromCents(chrono.filter(x => x.date === d && x.type === 'Savings').reduce((s, c) => s + toCents(c.amount), 0))), backgroundColor: 'rgba(56,189,248,0.85)', borderRadius: 6 }
+        ] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 10 } } }, tooltip: privacyTooltip }, scales: timelineScales } });
+      } else {
+        timelineChartInstance = new Chart(tCtx, { type: 'line', data: { labels: dates.length ? dates : ['No Data'], datasets: [{ label: 'Balance', data: dates.map(d => { const items = chrono.filter(x => x.date === d); return items[items.length - 1].cumulativeBalance; }), borderColor: '#818cf8', borderWidth: 2.5, fill: true, backgroundColor: 'rgba(129,140,248,0.18)', tension: 0.3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e2e8f0', font: { size: 10 } } }, tooltip: privacyTooltip }, scales: timelineScales } });
+      }
+
+      const payFiltered = scope.filter(t => t.type === currentPaymentMode && !isTrackingErrorRow(t)), payStatsCents = {};
+      payFiltered.forEach(t => { payStatsCents[t.paymentMethod] = (payStatsCents[t.paymentMethod] || 0) + toCents(t.amount); });
+      const pays = Object.keys(payStatsCents);
+      if (paymentChartInstance) paymentChartInstance.destroy();
+      paymentChartInstance = new Chart(document.getElementById('paymentMethodChart').getContext('2d'), { type: 'doughnut', data: { labels: pays.length ? pays : ['No Data'], datasets: [{ data: pays.length ? pays.map(m => fromCents(payStatsCents[m])) : [1], backgroundColor: ['#818cf8', '#34d399', '#fbbf24', '#f472b6', '#38bdf8'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: privacyTooltip } } });
+      document.getElementById('paymentMethodLegend').innerHTML = pays.length ? pays.map(m => `<div class="flex justify-between"><span class="text-slate-200">${escapeHtml(m)}</span><span class="font-mono-amount text-white">${formatCurrency(fromCents(payStatsCents[m]))}</span></div>`).join('') : '<div class="text-center text-slate-400 text-xs py-2">No records found</div>';
+
+      const expCatCents = {}; scope.filter(t => t.type === 'Expense' && !isTrackingErrorRow(t)).forEach(t => { expCatCents[t.category] = (expCatCents[t.category] || 0) + toCents(t.amount); });
+      const expEntries = Object.entries(expCatCents).map(([k, v]) => [k, fromCents(v)]).sort((a, b) => b[1] - a[1]);
+      document.getElementById('expenseChartTotalBadge').textContent = formatCurrency(expEntries.reduce((s, e) => s + e[1], 0));
+      if (expenseCatChartInstance) expenseCatChartInstance.destroy();
+      expenseCatChartInstance = new Chart(document.getElementById('expenseCategoryChart').getContext('2d'), { type: 'doughnut', data: { labels: expEntries.length ? expEntries.map(e => e[0]) : ['No Data'], datasets: [{ data: expEntries.length ? expEntries.map(e => e[1]) : [1], backgroundColor: palette, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: privacyTooltip } } });
+      document.getElementById('expenseCategoryLegend').innerHTML = expEntries.map(([c, v]) => `<div class="truncate"><span class="text-slate-200">${escapeHtml(c)}:</span> <span class="font-mono-amount text-slate-300">${formatCurrency(v)}</span></div>`).join('');
+
+      const incCatCents = {}; scope.filter(t => (t.type === 'Income' || t.type === 'Savings') && !isTrackingErrorRow(t)).forEach(t => { incCatCents[t.category] = (incCatCents[t.category] || 0) + toCents(t.amount); });
+      const incEntries = Object.entries(incCatCents).map(([k, v]) => [k, fromCents(v)]).sort((a, b) => b[1] - a[1]);
+      document.getElementById('incomeChartTotalBadge').textContent = formatCurrency(incEntries.reduce((s, e) => s + e[1], 0));
+      if (incomeCatChartInstance) incomeCatChartInstance.destroy();
+      incomeCatChartInstance = new Chart(document.getElementById('incomeCategoryChart').getContext('2d'), { type: 'doughnut', data: { labels: incEntries.length ? incEntries.map(e => e[0]) : ['No Data'], datasets: [{ data: incEntries.length ? incEntries.map(e => e[1]) : [1], backgroundColor: palette, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: privacyTooltip } } });
+      document.getElementById('incomeCategoryLegend').innerHTML = incEntries.map(([c, v]) => `<div class="truncate"><span class="text-slate-200">${escapeHtml(c)}:</span> <span class="font-mono-amount text-slate-300">${formatCurrency(v)}</span></div>`).join('');
+    }
+
+    function getBadgeStyle(tx) {
+      if (tx.type === 'Income') return 'bg-emerald-400/10 text-emerald-300 border-emerald-400/25';
+      if (tx.type === 'Savings') return 'bg-cyan-400/10 text-cyan-300 border-cyan-400/25';
+      if (tx.type === 'Pending') return 'bg-violet-500/20 text-violet-200 border-violet-400/35';
+      if (tx.type === 'Transfer') {
+        const d = getTransferDirection(tx);
+        if (d.kind === 'settlement') return 'bg-teal-400/15 text-teal-200 border-teal-400/30';
+        if (d.kind === 'bank_to_wallet' || d.kind === 'wallet_to_bank' || d.kind === 'wallet_to_cash' || d.kind === 'cash_to_wallet') return 'bg-cyan-400/15 text-cyan-200 border-cyan-400/30';
+        return d.kind === 'deposit' ? 'bg-indigo-400/15 text-indigo-300 border-indigo-400/30' : 'bg-amber-400/15 text-amber-300 border-amber-400/30';
+      }
+      return 'bg-rose-400/10 text-rose-300 border-rose-400/25';
+    }
+    function getBadgeLabel(tx) {
+      if (tx.type === 'Pending') return 'Pending';
+      if (tx.type === 'Transfer') {
+        const d = getTransferDirection(tx);
+        if (d.kind === 'settlement') {
+          const fromLbl = d.from === 'wallet' ? 'Wallet' : (d.from === 'bank' ? 'Bank' : 'Cash');
+          const toLbl = d.to === 'wallet' ? 'Wallet' : (d.to === 'bank' ? 'Bank' : 'Cash');
+          return fromLbl !== toLbl ? `Settled (${fromLbl}→${toLbl})` : 'Settled';
+        }
+        if (d.kind === 'bank_to_wallet') return 'Bank→Wallet';
+        if (d.kind === 'wallet_to_bank') return 'Wallet→Bank';
+        if (d.kind === 'wallet_to_cash') return 'Wallet→Cash';
+        if (d.kind === 'cash_to_wallet') return 'Cash→Wallet';
+        return d.kind === 'deposit' ? 'Deposit (Cash→Bank)' : 'Withdraw (Bank→Cash)';
+      }
+      return tx.type;
+    }
+    function getAmountColor(tx) {
+      if (tx.type === 'Income') return 'text-emerald-300';
+      if (tx.type === 'Savings') return 'text-cyan-300';
+      if (tx.type === 'Pending') return 'text-violet-300';
+      if (tx.type === 'Transfer') {
+        const d = getTransferDirection(tx);
+        if (d.kind === 'settlement') return 'text-teal-300';
+        if (d.kind === 'bank_to_wallet' || d.kind === 'wallet_to_bank' || d.kind === 'wallet_to_cash' || d.kind === 'cash_to_wallet') return 'text-cyan-300';
+        return d.kind === 'deposit' ? 'text-indigo-300' : 'text-amber-300';
+      }
+      return 'text-rose-300';
+    }
+    function getRowSyncIndicator(tx) {
+      if (tx._syncStatus === 'pending' || tx._syncStatus === 'sending') return `<span class="inline-flex items-center gap-0.5 text-[9px] text-amber-300 ml-1" title="Saving..."><i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i></span>`;
+      if (tx._syncStatus === 'failed') return `<button onclick="retryFailedOp('${escapeAttr(tx._opId)}')" class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-200 border border-rose-400/40 text-[9px] font-semibold ml-1" title="${escapeAttr(tx._error || 'Failed')}">Retry</button>`;
+      return '';
+    }
+
+    function renderTransactions() {
+      const desktop = document.getElementById('transactionsDesktopBody'), mobile = document.getElementById('transactionsMobileList'), empty = document.getElementById('emptyState');
+      document.getElementById('txCountBadge').textContent = `${filteredTransactions.length} records`;
+      if (filteredTransactions.length === 0) { desktop.innerHTML = ''; mobile.innerHTML = ''; if (isInitialLoadDone) empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+
+      desktop.innerHTML = filteredTransactions.map(tx => `<tr class="hover:bg-white/[0.04] transition-colors ${tx._syncStatus === 'failed' ? 'bg-rose-500/[0.06]' : ''}"><td class="py-2.5 px-4 text-slate-200 font-mono-amount">${escapeHtml(tx.date)}</td><td class="py-2.5 px-4 text-slate-300/80">${escapeHtml(tx.day || '-')}</td><td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded-full text-[9px] font-medium border ${getBadgeStyle(tx)}">${escapeHtml(getBadgeLabel(tx))}</span></td><td class="py-2.5 px-4 text-indigo-200">${escapeHtml(tx.category)}</td><td class="py-2.5 px-4 text-white font-medium">${escapeHtml(tx.description)}${getRowSyncIndicator(tx)}</td><td class="py-2.5 px-4 text-slate-300">${escapeHtml(tx.paymentMethod)}</td><td class="py-2.5 px-4 text-right font-mono-amount font-semibold ${getAmountColor(tx)}">${escapeHtml(formatAmount(tx.amount, tx.type))}</td><td class="py-2.5 px-4 text-right font-mono-amount text-indigo-200">${escapeHtml(formatCurrency(tx.cumulativeBalance))}</td><td class="py-2.5 px-4 text-center space-x-1 whitespace-nowrap">${tx.type === 'Pending' ? `<button onclick="openSettleModal('${escapeAttr(tx.id)}')" class="px-2 py-1 text-[10px] font-semibold text-violet-200 hover:text-white bg-violet-500/25 hover:bg-violet-500/40 border border-violet-400/35 rounded-lg transition">Settle</button>` : ''}${isSettledTransferTx(tx) ? `<button onclick="unsettleTransaction('${escapeAttr(tx.id)}')" class="px-2 py-1 text-[10px] font-semibold text-amber-200 hover:text-white bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/35 rounded-lg transition">Unsettle</button>` : ''}<button onclick="openEditModal('${escapeAttr(tx.id)}')" class="p-1.5 text-indigo-300 hover:text-white bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/20 rounded-lg transition"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button><button onclick="deleteTransaction('${escapeAttr(tx.id)}')" class="p-1.5 text-rose-300 hover:text-white bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/20 rounded-lg transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td></tr>`).join('');
+      mobile.innerHTML = filteredTransactions.map(tx => `<div class="p-3.5 bg-white/[0.04] backdrop-blur-md rounded-2xl border ${tx._syncStatus === 'failed' ? 'border-rose-400/40' : 'border-white/10'} flex justify-between items-center text-xs"><div class="min-w-0 pr-2"><div class="font-semibold text-white flex items-center gap-1.5 flex-wrap"><span class="truncate">${escapeHtml(tx.description)}</span><span class="px-1.5 py-0.2 rounded-full text-[8px] font-medium border ${getBadgeStyle(tx)}">${escapeHtml(getBadgeLabel(tx))}</span>${getRowSyncIndicator(tx)}</div><div class="text-[10px] text-slate-300/80 mt-0.5">${escapeHtml(tx.date)} • ${escapeHtml(tx.category)} • ${escapeHtml(tx.paymentMethod)}</div><div class="font-mono-amount text-[9px] text-indigo-200 mt-1">Bal: ${escapeHtml(formatCurrency(tx.cumulativeBalance))}</div></div><div class="text-right flex flex-col items-end gap-1.5 flex-shrink-0"><div class="font-mono-amount font-bold ${getAmountColor(tx)}">${escapeHtml(formatAmount(tx.amount, tx.type))}</div><div class="flex items-center space-x-1.5">${tx.type === 'Pending' ? `<button onclick="openSettleModal('${escapeAttr(tx.id)}')" class="px-2 py-1 text-[10px] font-semibold text-violet-200 bg-violet-500/25 border border-violet-400/35 rounded-lg">Settle</button>` : ''}${isSettledTransferTx(tx) ? `<button onclick="unsettleTransaction('${escapeAttr(tx.id)}')" class="px-2 py-1 text-[10px] font-semibold text-amber-200 bg-amber-500/20 border border-amber-400/35 rounded-lg">Unsettle</button>` : ''}<button onclick="openEditModal('${escapeAttr(tx.id)}')" class="p-1.5 text-indigo-300 bg-indigo-500/15 border border-indigo-400/20 rounded-lg"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button><button onclick="deleteTransaction('${escapeAttr(tx.id)}')" class="p-1.5 text-rose-300 bg-rose-500/15 border border-rose-400/20 rounded-lg"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></div></div></div>`).join('');
+      safeIcons();
+    }
+
+    function exportFilteredCSV() {
+      if (filteredTransactions.length === 0) { showToast('No records to export', true); return; }
+      const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const lines = ['ID,Date,Day,Type,Category,Description,Payment Method,Amount,Balance'];
+      filteredTransactions.forEach(tx => lines.push([escCsv(tx.id), escCsv(tx.date), escCsv(tx.day), escCsv(tx.type), escCsv(tx.category), escCsv(tx.description), escCsv(tx.paymentMethod), tx.amount, tx.cumulativeBalance].join(',')));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = `spendwise_${getCairoTodayStr()}.csv`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast(`Exported ${filteredTransactions.length} rows`);
+    }
+
+    function openSettleModal(txId) {
+      const tx = rawTransactions.find(t => t.id === txId);
+      if (!tx) return;
+      document.getElementById('settleTxId').value = tx.id;
+      document.getElementById('settleSubtitle').textContent = `${tx.description} • Original: ${formatRawCurrency(tx.amount)} (${tx.paymentMethod})`;
+      document.getElementById('settleDate').value = getCairoTodayStr();
+      document.getElementById('settleMethod').value = tx.paymentMethod;
+      document.getElementById('settleReturnedAmount').value = tx.amount;
+      document.getElementById('settleShortfallMode').value = 'expense';
+      updateSettlePreview();
+      document.getElementById('settleModal').classList.remove('hidden');
+      safeIcons();
+    }
+    function closeSettleModal() { document.getElementById('settleModal').classList.add('hidden'); }
+    function updateSettlePreview() {
+      const tx = rawTransactions.find(t => t.id === document.getElementById('settleTxId').value);
+      if (!tx) return;
+      const returned = parseFloat(document.getElementById('settleReturnedAmount').value) || 0;
+      const returnMethod = document.getElementById('settleMethod').value;
+      const origBucket = getWalletBucket(tx.paymentMethod);
+      const retBucket = getWalletBucket(returnMethod);
+      const bucketNames = { bank: 'Bank', wallet: 'E-Wallet', cash: 'Cash' };
+      const crossNote = origBucket !== retBucket
+        ? `<div class="mt-1 text-teal-200 font-medium">⇄ Cross-wallet repayment: <strong>${bucketNames[origBucket]} → ${bucketNames[retBucket]}</strong> (${escapeHtml(returnMethod)})</div>`
+        : '';
+
+      const diff = fromCents(toCents(returned) - toCents(tx.amount));
+      const sf = document.getElementById('settleShortfallBox'), box = document.getElementById('settleSummaryBox');
+      if (diff < 0) {
+        sf.classList.remove('hidden');
+        const missing = Math.abs(diff), mode = document.getElementById('settleShortfallMode').value;
+        box.innerHTML = (mode === 'keep_pending'
+          ? `Settles <strong>${formatRawCurrency(returned)}</strong> and keeps <strong>${formatRawCurrency(missing)}</strong> as Pending.`
+          : `Settles <strong>${formatRawCurrency(returned)}</strong> and logs <strong>${formatRawCurrency(missing)}</strong> as an Expense.`) + crossNote;
+      } else if (diff > 0) {
+        sf.classList.add('hidden');
+        box.innerHTML = `Settles <strong>${formatRawCurrency(tx.amount)}</strong> and logs extra <strong>+${formatRawCurrency(diff)}</strong> as Income.` + crossNote;
+      } else {
+        sf.classList.add('hidden');
+        box.innerHTML = `Exact repayment (<strong>${formatRawCurrency(tx.amount)}</strong>): restores balance with 0 effect on Income or Expenses.` + crossNote;
+      }
+    }
+    function isSettledTransferTx(tx) {
+      return tx && tx.type === 'Transfer' && getTransferDirection(tx).kind === 'settlement';
+    }
+
+    function unsettleTransaction(txId) {
+      const tx = rawTransactions.find(t => t.id === txId);
+      if (!tx || !isSettledTransferTx(tx)) return;
+
+      const desc = String(tx.description || '').trim();
+      const settledMatch = desc.match(/^(Partial\s+)?Settled\s+\((from Cash|from Bank|from E-Wallet)\):\s*(.+)$/i);
+      const isPartial = Boolean(settledMatch && settledMatch[1]);
+      const tag = settledMatch ? settledMatch[2].toLowerCase() : 'from bank';
+      const origDesc = settledMatch ? settledMatch[3].trim() : desc.replace(/^(?:Partial\s+)?Settled(?:\s*\([^)]+\))?:\s*/i, '').trim();
+
+      // Restore original payment method from tag (fallback to Cash / InstaPay / E-Wallet)
+      let origMethod = tx.paymentMethod;
+      if (tag === 'from cash') origMethod = 'Cash';
+      else if (tag === 'from e-wallet') origMethod = 'E-Wallet';
+      else if (tag === 'from bank') origMethod = getWalletBucket(tx.paymentMethod) === 'bank' ? tx.paymentMethod : 'InstaPay';
+
+      const keepDate = tx.date;
+      const keepDay = tx.day || getDayName(keepDate);
+      showToast('Reverting to Pending...');
+
+      // If this was a partial settlement and the remaining Pending entry with same description still exists, merge back into it
+      if (isPartial) {
+        const remainingPending = rawTransactions.find(t =>
+          t.id !== tx.id &&
+          t.type === 'Pending' &&
+          t.description.trim().toLowerCase() === origDesc.toLowerCase()
+        );
+        if (remainingPending) {
+          const mergedAmount = fromCents(toCents(remainingPending.amount) + toCents(tx.amount));
+          enqueueWriteOp('batch', {
+            action: 'batch',
+            ops: [
+              { action: 'edit', id: remainingPending.id, date: remainingPending.date, day: remainingPending.day, type: 'Pending', category: remainingPending.category, description: remainingPending.description, paymentMethod: remainingPending.paymentMethod, amount: mergedAmount },
+              { action: 'delete', id: tx.id }
+            ]
+          });
+          return;
+        }
+      }
+
+      // Check if an unrecovered write-off Expense exists on the same date for this item
+      const unrecoveredTx = rawTransactions.find(t =>
+        t.id !== tx.id &&
+        t.type === 'Expense' &&
+        t.date === tx.date &&
+        t.description.trim().toLowerCase() === `unrecovered: ${origDesc}`.toLowerCase()
+      );
+
+      if (unrecoveredTx) {
+        const restoredAmount = fromCents(toCents(tx.amount) + toCents(unrecoveredTx.amount));
+        enqueueWriteOp('batch', {
+          action: 'batch',
+          ops: [
+            { action: 'edit', id: tx.id, date: keepDate, day: keepDay, type: 'Pending', category: 'Lent Money', description: origDesc, paymentMethod: origMethod, amount: restoredAmount },
+            { action: 'delete', id: unrecoveredTx.id }
+          ]
+        });
+      } else {
+        enqueueWriteOp('edit', {
+          action: 'edit',
+          id: tx.id,
+          date: keepDate,
+          day: keepDay,
+          type: 'Pending',
+          category: 'Lent Money',
+          description: origDesc,
+          paymentMethod: origMethod,
+          amount: tx.amount
+        });
+      }
+    }
+
+    function handleSettleSubmit(e) {
+      e.preventDefault();
+      const tx = rawTransactions.find(t => t.id === document.getElementById('settleTxId').value);
+      if (!tx) return;
+      const settleDate = document.getElementById('settleDate').value, settleDay = getDayName(settleDate);
+      const returnMethod = document.getElementById('settleMethod').value;
+      const returned = parseFloat(document.getElementById('settleReturnedAmount').value) || 0;
+      const diff = fromCents(toCents(returned) - toCents(tx.amount));
+      const mode = document.getElementById('settleShortfallMode').value;
+      const b = getWalletBucket(tx.paymentMethod);
+      const tag = b === 'wallet' ? 'from E-Wallet' : (b === 'bank' ? 'from Bank' : 'from Cash');
+      const baseDesc = `Settled (${tag}): ${tx.description}`;
+      closeSettleModal(); showToast('Saving settlement...');
+      if (diff === 0) {
+        enqueueWriteOp('edit', { action: 'edit', id: tx.id, date: settleDate, day: settleDay, type: 'Transfer', category: 'Pending Settlement', description: baseDesc, paymentMethod: returnMethod, amount: tx.amount });
+      } else if (diff > 0) {
+        enqueueWriteOp('batch', { action: 'batch', ops: [
+          { action: 'edit', id: tx.id, date: settleDate, day: settleDay, type: 'Transfer', category: 'Pending Settlement', description: baseDesc, paymentMethod: returnMethod, amount: tx.amount },
+          { action: 'add', id: generateUUID(), date: settleDate, day: settleDay, type: 'Income', category: 'Other', description: `Extra from: ${tx.description}`, paymentMethod: returnMethod, amount: diff }
+        ] });
+      } else {
+        const missing = Math.abs(diff);
+        if (mode === 'keep_pending') {
+          enqueueWriteOp('batch', { action: 'batch', ops: [
+            { action: 'edit', id: tx.id, date: tx.date, day: tx.day, type: 'Pending', category: tx.category, description: tx.description, paymentMethod: tx.paymentMethod, amount: missing },
+            { action: 'add', id: generateUUID(), date: settleDate, day: settleDay, type: 'Transfer', category: 'Pending Settlement', description: `Partial ${baseDesc}`, paymentMethod: returnMethod, amount: returned }
+          ] });
+        } else {
+          enqueueWriteOp('batch', { action: 'batch', ops: [
+            { action: 'edit', id: tx.id, date: settleDate, day: settleDay, type: 'Transfer', category: 'Pending Settlement', description: baseDesc, paymentMethod: returnMethod, amount: returned },
+            { action: 'add', id: generateUUID(), date: settleDate, day: settleDay, type: 'Expense', category: 'Other', description: `Unrecovered: ${tx.description}`, paymentMethod: tx.paymentMethod, amount: missing }
+          ] });
+        }
+      }
+    }
+
+    const AUTO_TRANSFER_DESCS = [
+      'ATM Cash Withdrawal [Bank -> Cash]',
+      'Cash Deposit [Cash -> Bank]',
+      'Wallet Top-up [Bank -> E-Wallet]',
+      'Wallet Transfer [E-Wallet -> Bank]',
+      'Wallet Cash Withdrawal [E-Wallet -> Cash]',
+      'Wallet Cash Deposit [Cash -> E-Wallet]'
+    ];
+    function updateModalWalletPreview() {
+      const rawType = document.getElementById('txType').value, method = document.getElementById('txPayment').value;
+      const amount = parseFloat(document.getElementById('txAmount').value) || 0, fees = parseFloat(document.getElementById('txFees').value) || 0;
+      const wallets = getCumulativeWalletsAsOfToday();
+      // Determine source wallet accurately for transfers
+      let bucket = getWalletBucket(method);
+      if (rawType === 'ATM_Withdraw' || rawType === 'Bank_To_Wallet') bucket = 'bank';
+      else if (rawType === 'Wallet_To_Bank' || rawType === 'Wallet_To_Cash') bucket = 'wallet';
+      else if (rawType === 'ATM_Deposit' || rawType === 'Cash_To_Wallet') bucket = 'cash';
+
+      const avail = bucket === 'bank' ? wallets.bank : (bucket === 'wallet' ? wallets.wallet : wallets.cash);
+      const label = bucket === 'bank' ? 'Bank' : (bucket === 'wallet' ? 'E-Wallet' : 'Cash');
+      document.getElementById('modalWalletAvail').textContent = `${label} Avail: ${formatCurrency(avail)}`;
+      const isOutflow = ['Expense', 'Savings', 'Pending', 'ATM_Withdraw', 'ATM_Deposit', 'Bank_To_Wallet', 'Wallet_To_Bank', 'Wallet_To_Cash', 'Cash_To_Wallet'].includes(rawType);
+      const warn = document.getElementById('modalOverdraftWarn');
+      if (isOutflow && (amount + fees) > 0 && (amount + fees) > avail) {
+        warn.classList.remove('hidden');
+        document.getElementById('modalOverdraftText').textContent = `${label} balance (${formatRawCurrency(avail)}) is less than ${formatRawCurrency(amount + fees)}.`;
+      } else warn.classList.add('hidden');
+    }
+
+    function openAddModal() {
+      document.getElementById('editIndex').value = '-1'; document.getElementById('editTxId').value = ''; document.getElementById('rowIndex').value = '';
+      document.getElementById('modalTitleText').textContent = 'Add Transaction'; document.getElementById('submitBtn').textContent = 'Add to Sheet';
+      document.getElementById('optSettledEdit').classList.add('hidden');
+      document.getElementById('txDate').value = getCairoTodayStr(); document.getElementById('txType').value = 'Expense';
+      document.getElementById('txAmount').value = ''; document.getElementById('txFees').value = ''; document.getElementById('txDescription').value = '';
+      document.getElementById('txPayment').value = localStorage.getItem(LAST_METHOD_KEY) || 'Cash';
+      updateCategoryOptions(); updateModalWalletPreview();
+      document.getElementById('addModal').classList.remove('hidden'); safeIcons();
+    }
+
+    function openEditModal(txId) {
+      const tx = rawTransactions.find(t => t.id === txId);
+      if (!tx) return;
+      document.getElementById('editIndex').value = '1'; document.getElementById('editTxId').value = tx.id; document.getElementById('rowIndex').value = tx.rowIndex || '';
+      document.getElementById('modalTitleText').textContent = 'Edit Transaction'; document.getElementById('submitBtn').textContent = 'Update in Sheet';
+      document.getElementById('txDate').value = tx.date; document.getElementById('txFees').value = '';
+      const optSettled = document.getElementById('optSettledEdit');
+      if (tx.type === 'Transfer') {
+        const d = getTransferDirection(tx);
+        if (d.kind === 'settlement') { optSettled.classList.remove('hidden'); document.getElementById('txType').value = 'Settled_Edit'; }
+        else {
+          optSettled.classList.add('hidden');
+          const kindToType = {
+            'bank_to_wallet': 'Bank_To_Wallet',
+            'wallet_to_bank': 'Wallet_To_Bank',
+            'wallet_to_cash': 'Wallet_To_Cash',
+            'cash_to_wallet': 'Cash_To_Wallet',
+            'deposit': 'ATM_Deposit',
+            'withdraw': 'ATM_Withdraw'
+          };
+          document.getElementById('txType').value = kindToType[d.kind] || 'ATM_Withdraw';
+        }
+      } else { optSettled.classList.add('hidden'); document.getElementById('txType').value = tx.type; }
+      updateCategoryOptions(tx.category);
+      document.getElementById('txAmount').value = tx.amount; document.getElementById('txDescription').value = tx.description; document.getElementById('txPayment').value = tx.paymentMethod;
+      document.getElementById('txFeesWrapper').classList.add('hidden'); document.getElementById('txCategoryWrapper').classList.remove('col-span-2');
+      updateModalWalletPreview(); document.getElementById('addModal').classList.remove('hidden'); safeIcons();
+    }
+    function closeAddModal() { document.getElementById('addModal').classList.add('hidden'); }
+
+    function updateCategoryOptions(preserveCategory = null) {
+      const rawType = document.getElementById('txType').value, isEdit = document.getElementById('editIndex').value === '1';
+      const baseCats = [...(SHEET_CATEGORIES[rawType] || ['Other'])];
+      if (preserveCategory && !baseCats.includes(preserveCategory)) baseCats.unshift(preserveCategory);
+      const sel = document.getElementById('txCategory'); sel.innerHTML = '';
+      baseCats.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
+      if (preserveCategory) sel.value = preserveCategory;
+      const hintBox = document.getElementById('transferHintBox'), hintText = document.getElementById('transferHintText'), descInput = document.getElementById('txDescription');
+      const isTransferFeeType = !isEdit && ['ATM_Withdraw', 'Bank_To_Wallet', 'Wallet_To_Bank', 'Wallet_To_Cash', 'Cash_To_Wallet'].includes(rawType);
+      const isExpenseDeliveryType = !isEdit && rawType === 'Expense' && sel.value !== 'Delivery';
+      const showFees = isTransferFeeType || isExpenseDeliveryType;
+      const feesLbl = document.getElementById('txFeesLabel');
+      if (feesLbl) {
+        feesLbl.textContent = isExpenseDeliveryType ? 'Delivery (EGP) → Separate' : 'Fees (EGP) → Fees & Charges';
+        feesLbl.className = isExpenseDeliveryType
+          ? 'text-[11px] font-semibold uppercase tracking-wider text-orange-300'
+          : 'text-[11px] font-semibold uppercase tracking-wider text-rose-300';
+      }
+      document.getElementById('txFeesWrapper').classList.toggle('hidden', !showFees);
+      document.getElementById('txCategoryWrapper').classList.toggle('col-span-2', showFees);
+      if (!showFees) document.getElementById('txFees').value = '';
+      const isAuto = !descInput.value || AUTO_TRANSFER_DESCS.includes(descInput.value);
+      if (rawType === 'Pending') { hintBox.classList.remove('hidden'); hintText.textContent = 'Pending Receivable: Deducts from current balance without counting as Expense.'; if (AUTO_TRANSFER_DESCS.includes(descInput.value)) descInput.value = ''; }
+      else if (rawType === 'ATM_Withdraw') { hintBox.classList.remove('hidden'); hintText.textContent = 'ATM Withdrawal: Bank → Cash. Fees logged under Fees & Charges.'; if (!isEdit) document.getElementById('txPayment').value = 'Bank Card'; if (isAuto) descInput.value = 'ATM Cash Withdrawal [Bank -> Cash]'; }
+      else if (rawType === 'ATM_Deposit') { hintBox.classList.remove('hidden'); hintText.textContent = 'Cash Deposit: Cash → Bank.'; if (!isEdit) document.getElementById('txPayment').value = 'Bank Card'; if (isAuto) descInput.value = 'Cash Deposit [Cash -> Bank]'; }
+      else if (rawType === 'Bank_To_Wallet') { hintBox.classList.remove('hidden'); hintText.textContent = 'Bank → E-Wallet top-up.'; if (!isEdit) document.getElementById('txPayment').value = 'InstaPay'; if (isAuto) descInput.value = 'Wallet Top-up [Bank -> E-Wallet]'; }
+      else if (rawType === 'Wallet_To_Bank') { hintBox.classList.remove('hidden'); hintText.textContent = 'E-Wallet → Bank transfer.'; if (!isEdit) document.getElementById('txPayment').value = 'E-Wallet'; if (isAuto) descInput.value = 'Wallet Transfer [E-Wallet -> Bank]'; }
+      else if (rawType === 'Wallet_To_Cash') { hintBox.classList.remove('hidden'); hintText.textContent = 'Wallet Withdrawal: E-Wallet → Cash. Fees logged under Fees & Charges.'; if (!isEdit) document.getElementById('txPayment').value = 'E-Wallet'; if (isAuto) descInput.value = 'Wallet Cash Withdrawal [E-Wallet -> Cash]'; }
+      else if (rawType === 'Cash_To_Wallet') { hintBox.classList.remove('hidden'); hintText.textContent = 'Wallet Deposit: Cash → E-Wallet. Fees logged under Fees & Charges.'; if (!isEdit) document.getElementById('txPayment').value = 'E-Wallet'; if (isAuto) descInput.value = 'Wallet Cash Deposit [Cash -> E-Wallet]'; }
+      else if (rawType === 'Settled_Edit') { hintBox.classList.remove('hidden'); hintText.textContent = 'Settled Pending Repayment.'; }
+      else { hintBox.classList.add('hidden'); if (AUTO_TRANSFER_DESCS.includes(descInput.value)) descInput.value = ''; }
+      safeIcons();
+    }
+    function onTransferCategoryChange() {
+      const rawType = document.getElementById('txType').value, isEdit = document.getElementById('editIndex').value === '1';
+      if (!isEdit && rawType === 'Expense') {
+        const showDelivery = document.getElementById('txCategory').value !== 'Delivery';
+        document.getElementById('txFeesWrapper').classList.toggle('hidden', !showDelivery);
+        document.getElementById('txCategoryWrapper').classList.toggle('col-span-2', showDelivery);
+        if (!showDelivery) document.getElementById('txFees').value = '';
+        updateModalWalletPreview();
+      }
+    }
+
+    function deleteTransaction(txId) {
+      const tx = rawTransactions.find(t => t.id === txId);
+      if (!tx) return;
+      pendingUndoSnapshot = { ...tx };
+      serverTransactions = serverTransactions.filter(t => t.id !== txId);
+      saveWriteQueue(loadWriteQueue().filter(op => !(op.payload && op.payload.id === txId)));
+      rebuildEffectiveTransactions();
+      enqueueWriteOp('delete', { action: 'delete', id: tx.id });
+      showToast(`Deleted "${tx.description}"`, false, true);
+    }
+    function triggerUndoDelete() {
+      if (!pendingUndoSnapshot) return;
+      const r = { ...pendingUndoSnapshot }; pendingUndoSnapshot = null;
+      saveWriteQueue(loadWriteQueue().filter(op => !(op.type === 'delete' && op.payload && op.payload.id === r.id)));
+      enqueueWriteOp('add', { action: 'add', id: r.id, date: r.date, day: r.day, type: r.type, category: r.category, description: r.description, paymentMethod: r.paymentMethod, amount: r.amount });
+      showToast('Transaction restored');
+    }
+
+    const TRANSFER_TYPES = ['ATM_Withdraw', 'ATM_Deposit', 'Bank_To_Wallet', 'Wallet_To_Bank', 'Wallet_To_Cash', 'Cash_To_Wallet', 'Settled_Edit'];
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const isEdit = document.getElementById('editIndex').value === '1';
+      const dateVal = document.getElementById('txDate').value, rawTypeVal = document.getElementById('txType').value;
+      const typeVal = TRANSFER_TYPES.includes(rawTypeVal) ? 'Transfer' : rawTypeVal;
+      const amountVal = Number((parseFloat(document.getElementById('txAmount').value) || 0).toFixed(2));
+      const feesVal = !isEdit ? Number((parseFloat(document.getElementById('txFees').value) || 0).toFixed(2)) : 0;
+      const categoryVal = document.getElementById('txCategory').value, descVal = document.getElementById('txDescription').value.trim();
+      const paymentVal = document.getElementById('txPayment').value, dayVal = getDayName(dateVal);
+      if (!TRANSFER_TYPES.includes(rawTypeVal)) localStorage.setItem(LAST_METHOD_KEY, paymentVal);
+      closeAddModal(); showToast('Saving...');
+      if (isEdit) {
+        enqueueWriteOp('edit', { action: 'edit', id: document.getElementById('editTxId').value, date: dateVal, day: dayVal, type: typeVal, category: categoryVal, description: descVal, paymentMethod: paymentVal, amount: amountVal });
+      } else {
+        const mainOp = { action: 'add', id: generateUUID(), date: dateVal, day: dayVal, type: typeVal, category: categoryVal, description: descVal, paymentMethod: paymentVal, amount: amountVal };
+        if (feesVal > 0) {
+          if (rawTypeVal === 'Expense') {
+            enqueueWriteOp('batch', { action: 'batch', ops: [mainOp, { action: 'add', id: generateUUID(), date: dateVal, day: dayVal, type: 'Expense', category: 'Delivery', description: `Delivery: ${descVal}`, paymentMethod: paymentVal, amount: feesVal }] });
+          } else {
+            const feeDescMap = {
+              'ATM_Withdraw': 'ATM Withdrawal Fee',
+              'Wallet_To_Bank': 'E-Wallet Transfer Fee',
+              'Wallet_To_Cash': 'Wallet Withdrawal Fee',
+              'Cash_To_Wallet': 'Wallet Deposit Fee'
+            };
+            const feeDesc = feeDescMap[rawTypeVal] || 'Transfer Fee';
+            const feeMethod = (rawTypeVal === 'Wallet_To_Bank' || rawTypeVal === 'Wallet_To_Cash') ? 'E-Wallet' : (rawTypeVal === 'Cash_To_Wallet' ? 'Cash' : 'Bank Card');
+            enqueueWriteOp('batch', { action: 'batch', ops: [mainOp, { action: 'add', id: generateUUID(), date: dateVal, day: dayVal, type: 'Expense', category: 'Fees & Charges', description: feeDesc, paymentMethod: feeMethod, amount: feesVal }] });
+          }
+        } else enqueueWriteOp('add', mainOp);
+      }
+    }
+
+    window.addEventListener('online', () => { flushWriteQueue(); syncData(true); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { flushWriteQueue(); syncData(false); } });
+    setInterval(() => { if (document.visibilityState === 'visible' && navigator.onLine) syncData(false); }, 60000);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkInitialBiometricLock(); syncPrivacyIcon(); updateTokenIndicator(); updateQueueBadge();
+      setQuickDate('this_month'); loadCachedSnapshotIfAvailable(); flushWriteQueue(); syncData(true);
+    });
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+  </script>
+</body>
+</html>

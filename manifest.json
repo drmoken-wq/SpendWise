@@ -1,0 +1,19 @@
+{
+  "name": "SpendWise Financial Hub",
+  "short_name": "SpendWise",
+  "description": "Personal Financial Hub & Transactions Log",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#030712",
+  "theme_color": "#030712",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
